@@ -52,3 +52,8 @@ sphinx:
       show_toc_level: 2
       navigation_with_keys: true
     language: es
+    # Las simulaciones interactivas se copian tal cual en simulaciones/.
+    # (Lo que está en _static se carga en todas las páginas; ahí solo va
+    # ajustar_marcos.js, que ajusta el alto de los marcos de las simulaciones.)
+    html_extra_path:
+      - _extra

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recocido simulado, iteración por iteración</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Recocido simulado, iteración por iteración</h1>
+<p class="subtitulo">Agente viajero con las 10 primeras ciudades del libro y el movimiento 2-opt. El recorrido óptimo, calculado por enumeración en el capítulo 1, mide 223,07. <span class="abrir" id="abrir">(<a href="recocido_pasada.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="T0">Temperatura inicial T₀</label><input type="number" id="T0" value="100" min="0.01" step="any"></div>
+  <div class="control"><label for="alfa">Factor de enfriamiento α</label><input type="number" id="alfa" value="0.985" min="0.5" max="0.99999" step="0.001"></div>
+  <div class="control"><label for="N">Iteraciones N</label><input type="number" id="N" value="300" min="10" max="2000" step="10"></div>
+  <div class="control"><label for="semilla">Semilla</label><input type="number" id="semilla" value="2" min="1" step="1"></div>
+  <div class="nota" id="nota-parametros" style="flex-basis:100%"></div>
+</div>
+
+<div class="controles" style="align-items:center">
+  <div class="botones">
+    <button id="reiniciar">Reiniciar</button>
+    <button id="atras">Atrás</button>
+    <button id="adelante" class="principal">Adelante</button>
+    <button id="reproducir">Reproducir</button>
+  </div>
+  <div class="segmentado" role="group" aria-label="Tamaño del paso">
+    <button id="por-fase" aria-pressed="true">Por fase</button>
+    <button id="por-iteracion" aria-pressed="false">Por iteración</button>
+  </div>
+  <div class="control" style="min-width:150px"><label for="velocidad">Velocidad: <span class="valor" id="velocidad-valor"></span></label><input type="range" id="velocidad" min="0" max="6" step="1" value="2"></div>
+  <span class="nota">También funcionan las flechas ← → y la barra espaciadora.</span>
+</div>
+
+<div class="fila">
+  <div class="panel">
+    <h2>Recorrido actual</h2>
+    <div class="mapa" id="mapa"></div>
+    <div class="leyenda-mapa">
+      <span><svg width="24" height="8"><line x1="2" x2="22" y1="4" y2="4" stroke="#eb6834" stroke-width="4" stroke-linecap="round"/></svg>arcos que salen</span>
+      <span><svg width="24" height="8"><line x1="2" x2="22" y1="4" y2="4" stroke="#2a78d6" stroke-width="3" stroke-dasharray="6 4"/></svg>arcos que entran</span>
+      <label><input type="checkbox" id="ver-mejor"> mejor recorrido encontrado (franja verde)</label>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Algoritmo</h2>
+    <div class="indicadores">
+      <div class="indicador"><div class="nombre">Iteración</div><div class="cifra" id="i-iter"></div><div class="detalle" id="i-fase"></div></div>
+      <div class="indicador"><div class="nombre">Temperatura T</div><div class="cifra" id="i-T"></div></div>
+      <div class="indicador"><div class="nombre">Longitud actual f(x)</div><div class="cifra" id="i-f"></div></div>
+      <div class="indicador"><div class="nombre">Mejor longitud f(x*)</div><div class="cifra" id="i-mejor"></div></div>
+    </div>
+    <ol class="seudocodigo" id="seudocodigo">
+      <li>x ← ruta aleatoria; x* ← x; T ← T₀</li>
+      <li>para t = 1, …, N:</li>
+      <li>  (i, j) ← movimiento 2-opt al azar</li>
+      <li>  ΔE ← d(a,c)+d(b,e)−d(a,b)−d(c,e)</li>
+      <li>  si ΔE &lt; 0 o u &lt; e^(−ΔE/T):</li>
+      <li>    x ← invertir el tramo de b a c</li>
+      <li>    si f(x) &lt; f(x*): x* ← x</li>
+      <li>  T ← α·T</li>
+      <li>devolver x*</li>
+    </ol>
+    <div class="narracion" id="narracion"></div>
+  </div>
+</div>
+
+<div class="fila">
+  <div class="panel">
+    <h2>Probabilidad de aceptar un empeoramiento</h2>
+    <div id="g-aceptacion"></div>
+    <div class="nota" id="nota-aceptacion"></div>
+  </div>
+  <div class="panel">
+    <h2>Trayectoria de la búsqueda</h2>
+    <div id="g-costo"></div>
+    <div id="g-temperatura" style="margin-top:8px"></div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Traza de las últimas iteraciones</h2>
+  <div style="overflow-x:auto">
+    <table class="tabla-traza">
+      <thead><tr><th>t</th><th>(i, j)</th><th>ΔE</th><th>T</th><th>p = e^(−ΔE/T)</th><th>u</th><th>¿Acepta?</th><th>f(x)</th><th>f(x*)</th></tr></thead>
+      <tbody id="traza"></tbody>
+    </table>
+  </div>
+  <p class="nota">El número u es un sorteo uniforme entre 0 y 1. Cuando ΔE &lt; 0 no se sortea u, porque el vecino se acepta siempre; por eso esas filas tienen la columna vacía. Las cifras de cada fila se pueden comprobar a mano con las distancias del mapa.</p>
+</div>
+
+<script type="module" src="recocido_pasada.js"></script>
+</body>
+</html>

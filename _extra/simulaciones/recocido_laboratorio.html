@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recocido simulado: laboratorio de parámetros</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Recocido simulado: laboratorio de parámetros</h1>
+<p class="subtitulo">Agente viajero de 50 ciudades de los capítulos 4 a 6, con el movimiento 2-opt. Cada configuración se corre con las semillas 1 a 10 y 200 000 evaluaciones, el presupuesto que usó el capítulo 5 en este problema. <span class="abrir" id="abrir">(<a href="recocido_laboratorio.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="T0">Temperatura inicial T₀: <span class="valor" id="T0-valor"></span></label><input type="range" id="T0" min="0" max="11" step="1"></div>
+  <div class="control"><label for="alfa">Factor de enfriamiento α: <span class="valor" id="alfa-valor"></span></label><input type="range" id="alfa" min="0" max="12" step="1"></div>
+  <div class="control"><label for="L">Evaluaciones por nivel L: <span class="valor" id="L-valor"></span></label><input type="range" id="L" min="0" max="3" step="1"></div>
+  <div class="botones">
+    <button id="fijar" class="principal">Fijar para comparar</button>
+    <button id="limpiar">Quitar las fijadas</button>
+  </div>
+  <div class="nota" id="nota-parametros" style="flex-basis:100%"></div>
+</div>
+
+<div class="fila">
+  <div class="panel">
+    <h2>Mejor recorrido de la semilla mediana</h2>
+    <div class="mapa" id="mapa"></div>
+    <div class="nota" id="nota-mapa"></div>
+  </div>
+  <div class="panel">
+    <h2>Una corrida por dentro</h2>
+    <div id="g-corrida"></div>
+    <div class="nota">Corrida de la semilla con el resultado mediano. La longitud actual es la del recorrido que el método tiene en cada momento; la mejor es la del mejor recorrido visto hasta ahí. El eje vertical se corta en 1000.</div>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Comparación de configuraciones</h2>
+  <div id="g-mejor"></div>
+  <div id="g-aceptacion" style="margin-top:14px"></div>
+  <div id="g-temperatura" style="margin-top:14px"></div>
+  <div class="nota" style="margin-top:6px">La configuración actual va en negro, con la franja entre la peor y la mejor semilla; las fijadas, en color. Todas usan las mismas 10 semillas y, por tanto, los mismos recorridos iniciales.</div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Resultado final por semilla</h2>
+  <div id="g-final"></div>
+  <div class="nota">Cada punto es una semilla; la raya vertical, la mediana.</div>
+  <div style="overflow-x:auto">
+    <table class="tabla-config">
+      <thead><tr><th>Configuración</th><th>T₀</th><th>α</th><th>L</th><th>T final</th><th>Mediana</th><th>Media</th><th>Mejor</th><th>Peor</th><th></th></tr></thead>
+      <tbody id="tabla"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Preguntas para explorar</h2>
+  <ol class="preguntas">
+    <li>Ponga T₀ = 0,1. ¿Qué proporción de los empeoramientos se acepta? ¿A qué método del capítulo 3 se parece el recocido con esa temperatura?</li>
+    <li>Con T₀ = 100, fije α = 0,9999 y después pruebe α = 0,99999. Compare la temperatura final y la proporción de empeoramientos aceptados en las últimas evaluaciones. ¿Por qué la segunda configuración termina tan lejos de la primera?</li>
+    <li>Fije T₀ = 100, α = 0,99995 y L = 1. Después pruebe L = 100 con α = 0,995. ¿Cómo son las temperaturas finales de las dos configuraciones? ¿Cambia el resultado? ¿Qué parte del esquema de enfriamiento parece importar más?</li>
+    <li>Con α = 0,99995 y L = 1, compare T₀ = 10, 100 y 1000. ¿Qué tanto importa la temperatura inicial si es suficientemente alta? Relacione la respuesta con la calibración del capítulo 7, que se muestra encima de los controles.</li>
+    <li>Mire cuánto cambia el resultado de una semilla a otra en una misma configuración. ¿Bastaría una corrida de cada configuración para decidir cuál es mejor? El capítulo 16 trata esta pregunta.</li>
+  </ol>
+</div>
+
+<script type="module" src="recocido_laboratorio.js"></script>
+</body>
+</html>
