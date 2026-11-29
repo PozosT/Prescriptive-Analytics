@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Búsqueda tabú, iteración por iteración</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Búsqueda tabú, iteración por iteración</h1>
+<p class="subtitulo">Agente viajero con las 10 primeras ciudades del libro, el movimiento 2-opt y el vecindario completo de 35 vecinos. El recorrido óptimo, calculado por enumeración en el capítulo 1, mide 223,07. <span class="abrir" id="abrir">(<a href="tabu_pasada.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="permanencia">Permanencia p</label><input type="number" id="permanencia" value="5" min="0" max="50" step="1"></div>
+  <div class="control"><label for="N">Iteraciones N</label><input type="number" id="N" value="25" min="5" max="200" step="5"></div>
+  <div class="control"><label for="semilla">Semilla</label><input type="number" id="semilla" value="1" min="1" step="1"></div>
+  <div class="nota" style="flex-basis:100%">Al aplicar un movimiento en la iteración t, los dos arcos que quita quedan prohibidos y vuelven a estar permitidos desde la iteración t + p, como en la función <code>busqueda_tabu</code> del capítulo.</div>
+</div>
+
+<div class="controles" style="align-items:center">
+  <div class="botones">
+    <button id="reiniciar">Reiniciar</button>
+    <button id="atras">Atrás</button>
+    <button id="adelante" class="principal">Adelante</button>
+    <button id="reproducir">Reproducir</button>
+  </div>
+  <div class="segmentado" role="group" aria-label="Tamaño del paso">
+    <button id="por-fase" aria-pressed="true">Por fase</button>
+    <button id="por-iteracion" aria-pressed="false">Por iteración</button>
+  </div>
+  <div class="control" style="min-width:150px"><label for="velocidad">Velocidad: <span class="valor" id="velocidad-valor"></span></label><input type="range" id="velocidad" min="0" max="5" step="1" value="1"></div>
+  <span class="nota">También funcionan las flechas ← → y la barra espaciadora.</span>
+</div>
+
+<div class="fila">
+  <div class="panel">
+    <h2>Recorrido actual</h2>
+    <div class="mapa" id="mapa"></div>
+    <div class="leyenda-mapa">
+      <span><svg width="24" height="8"><line x1="2" x2="22" y1="4" y2="4" stroke="#eb6834" stroke-width="4" stroke-linecap="round"/></svg>arcos que salen</span>
+      <span><svg width="24" height="8"><line x1="2" x2="22" y1="4" y2="4" stroke="#2a78d6" stroke-width="3" stroke-dasharray="6 4"/></svg>arcos que entran</span>
+      <span><svg width="24" height="8"><line x1="2" x2="22" y1="4" y2="4" stroke="#6250d6" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round"/></svg>arcos prohibidos</span>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Algoritmo</h2>
+    <div class="indicadores">
+      <div class="indicador"><div class="nombre">Iteración</div><div class="cifra" id="i-iter"></div><div class="detalle" id="i-fase"></div></div>
+      <div class="indicador"><div class="nombre">Arcos prohibidos</div><div class="cifra" id="i-tabu"></div></div>
+      <div class="indicador"><div class="nombre">Longitud actual f(x)</div><div class="cifra" id="i-f"></div></div>
+      <div class="indicador"><div class="nombre">Mejor longitud f(x*)</div><div class="cifra" id="i-mejor"></div></div>
+    </div>
+    <ol class="seudocodigo" id="seudocodigo">
+      <li>x ← ruta aleatoria; x* ← x; tabú ← ∅</li>
+      <li>para t = 1, …, N:</li>
+      <li>  para cada vecino 2-opt (i, j) de x:</li>
+      <li>    ΔE ← d(a,c)+d(b,e)−d(a,b)−d(c,e)</li>
+      <li>    tabú si a–c o b–e está prohibido</li>
+      <li>    admisible si no es tabú o mejora a x*</li>
+      <li>  (i, j) ← el admisible de menor ΔE</li>
+      <li>  prohibir a–b y c–e hasta t + p</li>
+      <li>  x ← invertir el tramo de b a c</li>
+      <li>  si f(x) &lt; f(x*): x* ← x</li>
+      <li>devolver x*</li>
+    </ol>
+    <div class="narracion" id="narracion"></div>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Vecindario de la iteración</h2>
+  <div class="contenedor-vecinos" id="contenedor-vecinos">
+    <table class="tabla-vecinos">
+      <thead><tr><th>(i, j)</th><th>entran</th><th>ΔE</th><th>f(x) + ΔE</th><th>estado</th></tr></thead>
+      <tbody id="vecinos"></tbody>
+    </table>
+  </div>
+  <p class="nota">Los vecinos van ordenados de menor a mayor ΔE. En morado, los tabú, que volverían a poner un arco prohibido; el que se elige va resaltado. Un vecino tabú se admite por aspiración si da un recorrido mejor que el mejor encontrado.</p>
+</div>
+
+<div class="fila">
+  <div class="panel">
+    <h2>Lista tabú</h2>
+    <table class="tabla-traza">
+      <thead><tr><th>arco</th><th>prohibido desde</th><th>libre desde</th></tr></thead>
+      <tbody id="lista-tabu"></tbody>
+    </table>
+    <p class="nota" id="nota-tabu"></p>
+  </div>
+  <div class="panel">
+    <h2>Trayectoria de la búsqueda</h2>
+    <div id="g-costo"></div>
+    <div class="nota" id="nota-repetidos"></div>
+  </div>
+</div>
+
+<script type="module" src="tabu_pasada.js"></script>
+</body>
+</html>

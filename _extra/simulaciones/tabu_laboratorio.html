@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Búsqueda tabú: laboratorio de parámetros</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Búsqueda tabú: laboratorio de parámetros</h1>
+<p class="subtitulo">Agente viajero de 50 ciudades de los capítulos 4 a 6, con el movimiento 2-opt. Cada configuración se corre con las semillas 1 a 10 y 200 000 evaluaciones, como en la comparación de este capítulo. <span class="abrir" id="abrir">(<a href="tabu_laboratorio.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="permanencia">Permanencia p: <span class="valor" id="permanencia-valor"></span></label><input type="range" id="permanencia" min="0" max="8" step="1"></div>
+  <div class="control"><label for="muestra">Vecinos por iteración: <span class="valor" id="muestra-valor"></span></label><input type="range" id="muestra" min="0" max="4" step="1"></div>
+  <div class="botones">
+    <button id="fijar" class="principal">Fijar para comparar</button>
+    <button id="limpiar">Quitar las fijadas</button>
+  </div>
+  <div class="nota" id="nota-parametros" style="flex-basis:100%"></div>
+</div>
+
+<div class="fila">
+  <div class="panel">
+    <h2>Mejor recorrido de la semilla mediana</h2>
+    <div class="mapa" id="mapa"></div>
+    <div class="nota" id="nota-mapa"></div>
+  </div>
+  <div class="panel">
+    <h2>Una corrida por dentro</h2>
+    <div id="g-corrida"></div>
+    <div class="nota">Corrida de la semilla con el resultado mediano. La longitud actual es la del recorrido en que está la búsqueda; la mejor, la del mejor recorrido visto hasta ahí. El eje vertical se corta en 1000.</div>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Comparación de configuraciones</h2>
+  <div id="g-mejor"></div>
+  <div id="g-repetidos" style="margin-top:14px"></div>
+  <div id="g-tabu" style="margin-top:14px"></div>
+  <div class="nota" style="margin-top:6px">La configuración actual va en negro, con la franja entre la peor y la mejor semilla; las fijadas, en color. Todas usan las mismas 10 semillas y, por tanto, los mismos recorridos iniciales.</div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Resultado final por semilla</h2>
+  <div id="g-final"></div>
+  <div class="nota">Cada punto es una semilla; la raya vertical, la mediana.</div>
+  <div style="overflow-x:auto">
+    <table class="tabla-config">
+      <thead><tr><th>Configuración</th><th>p</th><th>Vecinos</th><th>Iteraciones</th><th>Repetidos</th><th>Aspiraciones</th><th>Mediana</th><th>Media</th><th>Mejor</th><th>Peor</th><th></th></tr></thead>
+      <tbody id="tabla"></tbody>
+    </table>
+  </div>
+  <p class="nota">Iteraciones, recorridos repetidos y aspiraciones son medianas de las 10 semillas. Un recorrido repetido es uno que la búsqueda ya había visitado en la misma corrida.</p>
+</div>
+
+<div class="panel">
+  <h2>Preguntas para explorar</h2>
+  <ol class="preguntas">
+    <li>Con el vecindario completo, ponga p = 0. ¿Cuántos recorridos repetidos hay y en qué momento de la corrida empiezan? Mire la corrida por dentro y explique qué hace la búsqueda después del primer óptimo local.</li>
+    <li>Con el vecindario completo, compare p = 5, 10 y 20. ¿Qué pasa con los recorridos repetidos? ¿Coincide el orden de los resultados con el barrido de permanencias del capítulo?</li>
+    <li>Cambie a 50 vecinos por iteración y pruebe otra vez p = 0, 5 y 20. ¿Qué permanencia funciona ahora? En la corrida por dentro, compare qué tan lejos de la mejor longitud anda la longitud actual con cada permanencia.</li>
+    <li>Con 50 vecinos por iteración, la búsqueda hace unas 4000 iteraciones con el mismo presupuesto, frente a 171 con el vecindario completo. Pruebe p = 100 y mire la proporción de vecinos tabú. ¿Por qué el valor adecuado de la permanencia depende de cuántas iteraciones hace la búsqueda?</li>
+    <li>Mire cuánto cambia el resultado de una semilla a otra en una misma configuración. ¿Bastaría una corrida de cada configuración para decidir cuál es mejor? El capítulo 16 trata esta pregunta.</li>
+  </ol>
+</div>
+
+<script type="module" src="tabu_laboratorio.js"></script>
+</body>
+</html>

@@ -214,7 +214,7 @@ export function graficoPuntos(contenedor, {grupos, formato = String, etiquetaX =
  * Opcionales: `sale` y `entra` (pares de ciudades), `mejor` (ruta), `extremos` (ciudades
  * resaltadas) y `etiquetas` (números de ciudad dentro de los círculos).
  */
-export function mapaRecorrido(contenedor, coord, {ruta, sale = [], entra = [], mejor = null, extremos = [], etiquetas = true, radio = 11, lado = 400}) {
+export function mapaRecorrido(contenedor, coord, {ruta, sale = [], entra = [], prohibidos = [], mejor = null, extremos = [], etiquetas = true, radio = 11, lado = 400}) {
   contenedor.replaceChildren();
   const xs = coord.map((c) => c[0]), ys = coord.map((c) => c[1]);
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
@@ -230,6 +230,7 @@ export function mapaRecorrido(contenedor, coord, {ruta, sale = [], entra = [], m
     const a = ruta[k], b = ruta[(k + 1) % n];
     linea(a, b, esSale(a, b) ? "arco-sale" : "arco");
   }
+  for (const [a, b] of prohibidos) linea(a, b, "arco-tabu");
   for (const [a, b] of entra) linea(a, b, "arco-entra");
   coord.forEach((_, k) => {
     const [x, y] = P(k), g = el("g", {class: "ciudad" + (extremos.includes(k) ? " extremo" : "")}, svg);

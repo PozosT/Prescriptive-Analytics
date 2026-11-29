@@ -78,6 +78,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 .mapa .arco { stroke: var(--tinta-2); stroke-width: 1.8; }
 .mapa .arco-sale { stroke: var(--s2); stroke-width: 4; stroke-linecap: round; }
 .mapa .arco-entra { stroke: var(--s1); stroke-width: 3; stroke-dasharray: 6 4; stroke-linecap: round; }
+.mapa .arco-tabu { stroke: #6250d6; stroke-width: 2.5; stroke-dasharray: 1 5; stroke-linecap: round; }
 .mapa .arco-mejor { stroke: var(--s3); stroke-width: 6; stroke-opacity: 0.25; stroke-linecap: round; }
 .mapa .ciudad circle { fill: var(--superficie); stroke: var(--tinta); stroke-width: 1.5; }
 .mapa .ciudad text { font-size: 11px; font-weight: 600; fill: var(--tinta); text-anchor: middle; dominant-baseline: central; }
@@ -92,6 +93,16 @@ button:disabled { opacity: 0.4; cursor: default; }
 .tabla-traza th:first-child, .tabla-traza td:first-child { text-align: left; }
 .tabla-traza tr.actual td { background: var(--resaltado); }
 .tabla-traza td.si { color: #1b7a3c; } .tabla-traza td.no { color: #b42318; }
+
+/* Tabla del vecindario */
+.contenedor-vecinos { max-height: 330px; overflow-y: auto; border: 1px solid var(--rejilla); border-radius: 4px; }
+.tabla-vecinos { width: 100%; border-collapse: collapse; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.tabla-vecinos th { position: sticky; top: 0; background: var(--superficie); text-align: right; font-weight: 600; color: var(--tinta-2); border-bottom: 1px solid var(--tinta-2); padding: 3px 6px; }
+.tabla-vecinos td { text-align: right; padding: 2px 6px; border-bottom: 1px solid var(--rejilla); }
+.tabla-vecinos th:last-child, .tabla-vecinos td:last-child { text-align: left; }
+.tabla-vecinos tr.tabu td { color: #6250d6; }
+.tabla-vecinos tr.elegido td { background: var(--resaltado); color: var(--tinta); font-weight: 600; }
+.tabla-vecinos tr.nuevo td { background: #ece9fb; }
 
 /* Gráficos */
 .grafico { position: relative; }
