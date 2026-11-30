@@ -24,7 +24,7 @@ casos = []
 for n, iteraciones in ((10, 40), (50, 25)):
     prob = Viajero(D[:n, :n])
     vecinos = n * (n - 3) // 2
-    for permanencia in (0, 2, 5, 20):
+    for permanencia in (0, 1, 2, 5, 20):
         x0 = rng.sample(list(range(n)), n)
         _, mejor_c, historia = busqueda_tabu(prob, Presupuesto(vecinos * iteraciones), permanencia, x0=list(x0))
         casos.append({'n': n, 'permanencia': permanencia, 'iteraciones': iteraciones, 'x0': x0,

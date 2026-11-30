@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 const PRESUPUESTO = 200000, SEMILLAS = Array.from({length: 10}, (_, k) => k + 1), CADA = 1000;
 const MEJOR_LIBRO = 556.20;   // mejor recorrido de la comparación de este capítulo
 const VECINDARIO = prob.n * (prob.n - 3) / 2;   // 1175 vecinos 2-opt
-const VALORES = {permanencia: [0, 2, 5, 10, 20, 30, 50, 100, 200], muestra: [null, 500, 200, 100, 50]};
+const VALORES = {permanencia: [0, 1, 2, 5, 10, 20, 30, 50, 100, 200], muestra: [null, 500, 200, 100, 50]};
 const INICIALES = {permanencia: 20, muestra: null};
 const COLORES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100"];
 const TINTA = "#1a1a2e";
@@ -42,7 +42,7 @@ function pintarNota(par) {
   const iter = Math.ceil(PRESUPUESTO / porIter);
   $("nota-parametros").innerHTML =
     `Cada iteración evalúa ${num(porIter, 0)} vecinos, así que el presupuesto alcanza para unas ${num(iter, 0)} iteraciones. ` +
-    `Cada movimiento prohíbe dos arcos, de modo que, una vez llena, la lista tabú tiene hasta ${2 * Math.max(par.permanencia - 1, 0)} arcos, de los ${num(prob.n * (prob.n - 1) / 2, 0)} que hay entre 50 ciudades.` +
+    `Cada movimiento prohíbe dos arcos, de modo que, una vez llena, la lista tabú tiene hasta ${2 * par.permanencia} arcos, de los ${num(prob.n * (prob.n - 1) / 2, 0)} que hay entre 50 ciudades.` +
     (par.muestra !== null ? " Con una lista de candidatos, los vecinos se sortean con reemplazo en cada iteración, como en el capítulo." : "");
 }
 

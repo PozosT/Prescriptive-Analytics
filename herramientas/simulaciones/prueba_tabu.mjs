@@ -34,12 +34,12 @@ for (const caso of ref.casos) {
 // 2. Invariantes de la pasada, con el orden aleatorio
 const p10 = new Viajero(CIUDADES_50.slice(0, 10));
 comprobar(todosLosMovimientos(10).length === 35 && todosLosMovimientos(50).length === 1175, "tamaño del vecindario n(n−3)/2");
-for (const permanencia of [0, 2, 5, 8]) for (const semilla of [1, 2, 3]) {
+for (const permanencia of [0, 1, 2, 5, 8]) for (const semilla of [1, 2, 3]) {
   const tr = trazarTabu(p10, {permanencia, iteraciones: 40, semilla});
   for (const r of tr.registros) {
     const t = r.t, activos = new Map(r.antes.tabu.map((u) => [[Math.min(u.a, u.b), Math.max(u.a, u.b)].join("-"), u.h]));
     comprobar(r.vecinos.length === 35, "se evalúan los 35 vecinos");
-    comprobar(r.antes.tabu.every((u) => u.h > t), "la lista activa solo tiene arcos prohibidos en t");
+    comprobar(r.antes.tabu.every((u) => u.h >= t), "la lista activa solo tiene arcos prohibidos en t");
     for (const v of r.vecinos) {
       const {a, b, c, e} = v.ext;
       const entra = [[a, c], [b, e]].map(([p, q]) => [Math.min(p, q), Math.max(p, q)].join("-"));
@@ -52,7 +52,8 @@ for (const permanencia of [0, 2, 5, 8]) for (const semilla of [1, 2, 3]) {
       const v = r.vecinos[r.elegido];
       comprobar(v.admisible && admisibles.every((w) => w.dE >= v.dE - 1e-12), "se elige el admisible de menor ΔE");
       comprobar(cerca(r.despues.fx, p10.costo(r.despues.x)) && cerca(r.despues.fx, r.antes.fx + v.dE), "costo después del movimiento");
-      comprobar(r.prohibe.every((u) => u.h === t + permanencia), "los arcos quitados quedan libres desde t + p");
+      comprobar(r.prohibe.every((u) => u.h === t + permanencia), "los arcos quitados quedan prohibidos hasta t + p");
+      comprobar(r.despues.tabu.length <= 2 * permanencia, "la lista tiene a lo sumo 2p arcos");
     } else comprobar(admisibles.length === 0 && r.despues.x === r.antes.x, "sin admisibles no hay movimiento");
     comprobar(r.despues.fMejor <= r.antes.fMejor + 1e-9 && cerca(r.despues.fMejor, p10.costo(r.despues.mejor)), "mejor solución");
   }

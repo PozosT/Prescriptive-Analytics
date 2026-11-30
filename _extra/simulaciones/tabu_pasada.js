@@ -129,9 +129,9 @@ function narrar(s) {
   }
   const h = r.t + par.permanencia;
   let texto = `El recorrido pasa a medir ${num(r.despues.fx)}. `;
-  texto += h > r.t + 1
-    ? `Los arcos ${arco(a, b)} y ${arco(c, e)} quedan prohibidos: no pueden volver a entrar antes de la iteración ${h}. `
-    : `Con permanencia ${par.permanencia}, los arcos ${arco(a, b)} y ${arco(c, e)} quedan libres desde la iteración ${h}, así que no se prohíben en ninguna iteración. `;
+  texto += par.permanencia > 0
+    ? `Los arcos ${arco(a, b)} y ${arco(c, e)} quedan prohibidos hasta la iteración ${h}, inclusive: no pueden volver a entrar en ${par.permanencia === 1 ? "la iteración siguiente" : `las ${par.permanencia} iteraciones siguientes`}. `
+    : `Con permanencia 0, los arcos ${arco(a, b)} y ${arco(c, e)} no se prohíben. `;
   if (r.nuevoMejor) texto += "Es el mejor recorrido encontrado hasta ahora. ";
   if (Math.abs(r.despues.fx - OPTIMO_10) < 0.005) texto += "Este recorrido es el óptimo. ";
   const previa = primeraVisita[r.t - 1];
@@ -146,7 +146,7 @@ function pintarVecinos(s) {
   $("vecinos").innerHTML = filas.map(({v, k}) => {
     const {a, b, c, e} = v.ext, esElegido = k === r.elegido && fase >= 1;
     let estadoTexto = "admisible";
-    if (v.tabu) estadoTexto = `tabú (${v.prohibidos.map((u) => `${arco(u.a, u.b)} libre desde ${u.h}`).join("; ")})` + (v.aspira ? ", admitido por aspiración" : "");
+    if (v.tabu) estadoTexto = `tabú (${v.prohibidos.map((u) => `${arco(u.a, u.b)} prohibido hasta ${u.h}`).join("; ")})` + (v.aspira ? ", admitido por aspiración" : "");
     if (esElegido) estadoTexto = "elegido" + (v.aspira ? " por aspiración" : "");
     const clase = esElegido ? "elegido" : v.tabu ? "tabu" : "";
     return `<tr class="${clase}"><td>(${v.mov[0]}, ${v.mov[1]})</td><td>${arco(a, c)}, ${arco(b, e)}</td><td>${num(v.dE)}</td><td>${num(r.antes.fx + v.dE)}</td><td>${estadoTexto}</td></tr>`;

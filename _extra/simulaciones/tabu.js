@@ -2,10 +2,10 @@
 // En cada iteración se evalúan los vecinos (todos, en orden aleatorio, o una lista de
 // candidatos sorteados con reemplazo) y se pasa al mejor admisible, aunque empeore.
 // Atributos: los dos arcos que quita el movimiento, que no pueden volver a entrar.
-// Un arco con «libre desde» h está prohibido en la iteración t si h > t, y al aplicar un
-// movimiento en la iteración t sus arcos quedan libres desde t + permanencia, igual que
-// tabu_hasta en el código del capítulo. Aspiración: se admite un movimiento tabú si da
-// un recorrido mejor que el mejor encontrado.
+// Al aplicar un movimiento en la iteración t, sus arcos quedan prohibidos hasta la
+// iteración t + permanencia, inclusive, igual que tabu_hasta en el código del capítulo:
+// un arco con «prohibido hasta» h es tabú en la iteración t si h ≥ t. Aspiración: se
+// admite un movimiento tabú si da un recorrido mejor que el mejor encontrado.
 
 import {generador} from "./comun.js";
 
@@ -36,8 +36,8 @@ export function canonica(ruta) {
 export function trazarTabu(prob, {permanencia, iteraciones, semilla, x0 = null, barajarVecinos = true}) {
   const azar = generador(semilla), n = prob.n, base = todosLosMovimientos(n);
   let x = x0 ? x0.slice() : azar.permutacion(n), fx = prob.costo(x), mejor = x, fMejor = fx;
-  const libreDesde = new Map();            // clave del arco → iteración desde la que vuelve a estar permitido
-  const activos = (t) => [...libreDesde.entries()].filter(([, h]) => h > t).map(([k, h]) => ({a: Math.floor(k / n), b: k % n, h}));
+  const hasta = new Map();                 // clave del arco → última iteración en que está prohibido
+  const activos = (t) => [...hasta.entries()].filter(([, h]) => h >= t).map(([k, h]) => ({a: Math.floor(k / n), b: k % n, h}));
   const inicial = {x, fx, mejor, fMejor, tabu: []};
   const registros = [];
   for (let t = 1; t <= iteraciones; t++) {
@@ -46,8 +46,8 @@ export function trazarTabu(prob, {permanencia, iteraciones, semilla, x0 = null, 
     let elegido = -1, dMejor = Infinity;
     for (const mov of (barajarVecinos ? barajar(base, azar) : base)) {
       const ext = prob.extremos(x, mov), dE = prob.delta(x, mov);
-      const prohibidos = [[ext.a, ext.c], [ext.b, ext.e]].filter(([p, q]) => (libreDesde.get(clave(n, p, q)) || 0) > t)
-        .map(([p, q]) => ({a: p, b: q, h: libreDesde.get(clave(n, p, q))}));
+      const prohibidos = [[ext.a, ext.c], [ext.b, ext.e]].filter(([p, q]) => (hasta.get(clave(n, p, q)) || 0) >= t)
+        .map(([p, q]) => ({a: p, b: q, h: hasta.get(clave(n, p, q))}));
       const tabu = prohibidos.length > 0, aspira = tabu && fx + dE < fMejor - 1e-9;
       const admisible = !tabu || aspira;
       vecinos.push({mov, ext, dE, tabu, prohibidos, aspira, admisible});
@@ -58,7 +58,7 @@ export function trazarTabu(prob, {permanencia, iteraciones, semilla, x0 = null, 
     if (elegido >= 0) {
       const v = vecinos[elegido], {a, b, c, e} = v.ext;
       prohibe = [{a, b, h: t + permanencia}, {a: c, b: e, h: t + permanencia}];
-      for (const p of prohibe) libreDesde.set(clave(n, p.a, p.b), p.h);
+      for (const p of prohibe) hasta.set(clave(n, p.a, p.b), p.h);
       x = prob.aplicar(x, v.mov);
       fx += v.dE;
       if (fx < fMejor - 1e-9) { mejor = x; fMejor = fx; nuevoMejor = true; }
@@ -77,7 +77,7 @@ export function correrTabu(prob, {permanencia, muestra = null, presupuesto, semi
   const azar = generador(semilla), n = prob.n, base = todosLosMovimientos(n);
   const x = x0 ? x0.slice() : azar.permutacion(n);
   let fx = prob.costo(x), fMejor = fx, mejor = x.slice();
-  const libreDesde = new Int32Array(n * n);
+  const hasta = new Int32Array(n * n);   // última iteración en que cada arco está prohibido
   const vistos = new Set([canonica(x)]);
   let evaluaciones = 0, t = 0, repetidos = 0, empeoran = 0, aspiraciones = 0, evaluadosTramo = 0, tabuTramo = 0, mejorEsTabu = false;
   const serie = {evaluaciones: [0], actual: [fx], mejor: [fx], repetidos: [0], tabu: [null]};
@@ -97,7 +97,7 @@ export function correrTabu(prob, {permanencia, muestra = null, presupuesto, semi
       const a = x[i], b = x[i + 1], c = x[j], e = x[(j + 1) % n];
       const dE = prob.d[a][c] + prob.d[b][e] - prob.d[a][b] - prob.d[c][e];
       evaluaciones++; evaluadosTramo++;
-      const tabu = libreDesde[a < c ? a * n + c : c * n + a] > t || libreDesde[b < e ? b * n + e : e * n + b] > t;
+      const tabu = hasta[a < c ? a * n + c : c * n + a] >= t || hasta[b < e ? b * n + e : e * n + b] >= t;
       if (tabu) tabuTramo++;
       if (!(tabu && !(fx + dE < fMejor - 1e-9)) && dE < dMejor) { dMejor = dE; mejorMov = mov; mejorEsTabu = tabu; }
       if (evaluaciones % cada === 0) registrar();
@@ -105,8 +105,8 @@ export function correrTabu(prob, {permanencia, muestra = null, presupuesto, semi
     if (mejorMov === null) continue;
     const [i, j] = mejorMov;
     const a = x[i], b = x[i + 1], c = x[j], e = x[(j + 1) % n];
-    libreDesde[a < b ? a * n + b : b * n + a] = t + permanencia;
-    libreDesde[c < e ? c * n + e : e * n + c] = t + permanencia;
+    hasta[a < b ? a * n + b : b * n + a] = t + permanencia;
+    hasta[c < e ? c * n + e : e * n + c] = t + permanencia;
     prob.aplicarEnSitio(x, mejorMov);
     fx += dMejor;
     if (dMejor > 1e-9) empeoran++;

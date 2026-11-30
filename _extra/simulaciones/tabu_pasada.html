@@ -14,7 +14,7 @@
   <div class="control"><label for="permanencia">Permanencia p</label><input type="number" id="permanencia" value="5" min="0" max="50" step="1"></div>
   <div class="control"><label for="N">Iteraciones N</label><input type="number" id="N" value="25" min="5" max="200" step="5"></div>
   <div class="control"><label for="semilla">Semilla</label><input type="number" id="semilla" value="1" min="1" step="1"></div>
-  <div class="nota" style="flex-basis:100%">Al aplicar un movimiento en la iteración t, los dos arcos que quita quedan prohibidos y vuelven a estar permitidos desde la iteración t + p, como en la función <code>busqueda_tabu</code> del capítulo.</div>
+  <div class="nota" style="flex-basis:100%">Al aplicar un movimiento en la iteración t, los dos arcos que quita quedan prohibidos durante las p iteraciones siguientes, hasta la iteración t + p, como en la función <code>busqueda_tabu</code> del capítulo.</div>
 </div>
 
 <div class="controles" style="align-items:center">
@@ -82,7 +82,7 @@
   <div class="panel">
     <h2>Lista tabú</h2>
     <table class="tabla-traza">
-      <thead><tr><th>arco</th><th>prohibido desde</th><th>libre desde</th></tr></thead>
+      <thead><tr><th>arco</th><th>prohibido desde</th><th>prohibido hasta</th></tr></thead>
       <tbody id="lista-tabu"></tbody>
     </table>
     <p class="nota" id="nota-tabu"></p>
