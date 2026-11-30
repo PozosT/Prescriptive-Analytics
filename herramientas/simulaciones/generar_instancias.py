@@ -1,6 +1,6 @@
 """Genera instancias.js y referencias_python.json para las simulaciones.
 Replica las instancias de los capítulos 1 a 6 (np.random.seed(42)) y los talleres del capítulo 8."""
-import json, itertools, sys, random
+import json, itertools, math, sys, random
 import numpy as np
 
 np.random.seed(42)
@@ -165,6 +165,50 @@ def frente_markowitz(mu, sigma, puntos=150):
 FRENTE = frente_markowitz(MU, SIGMA)
 print('portafolio: rendimientos', np.round(MU, 4), '| frente de', round(FRENTE[0][0], 4), 'a', round(FRENTE[-1][0], 4))
 
+# ----------------------------------------------------------------------
+# Ruteo de vehículos del capítulo 11 (np.random.seed(42), 20 clientes, depósito en (50, 50))
+# ----------------------------------------------------------------------
+np.random.seed(42)
+CLIENTES_VRP = [[int(np.random.randint(0, 100)), int(np.random.randint(0, 100)), int(np.random.randint(1, 10))] for _ in range(20)]
+
+
+def optimo_vrp(clientes, deposito, capacidad, vehiculos):
+    """Óptimo de un VRP pequeño: Held-Karp para la ruta más corta de cada subconjunto de clientes
+    y programación dinámica sobre particiones en a lo sumo `vehiculos` subconjuntos que caben."""
+    n = len(clientes)
+    pts = [deposito] + [c[:2] for c in clientes]
+    d = [[math.dist(a, b) for b in pts] for a in pts]
+    INF = float('inf')
+    # g[S][j]: camino más corto que sale del depósito, visita S y termina en j (j en S)
+    g = [[INF] * n for _ in range(1 << n)]
+    for j in range(n): g[1 << j][j] = d[0][j + 1]
+    for S in range(1, 1 << n):
+        for j in range(n):
+            if not S >> j & 1 or g[S][j] == INF: continue
+            for k in range(n):
+                if S >> k & 1: continue
+                T = S | 1 << k
+                v = g[S][j] + d[j + 1][k + 1]
+                if v < g[T][k]: g[T][k] = v
+    ruta = [0.0] + [min(g[S][j] + d[j + 1][0] for j in range(n) if S >> j & 1) for S in range(1, 1 << n)]
+    carga = [sum(clientes[j][2] for j in range(n) if S >> j & 1) for S in range(1 << n)]
+    # h[m][S]: mejor costo de cubrir S con m rutas que caben
+    h = [[INF] * (1 << n) for _ in range(vehiculos + 1)]
+    h[0][0] = 0.0
+    for m in range(1, vehiculos + 1):
+        for S in range(1 << n):
+            sub = S
+            while sub:
+                if carga[sub] <= capacidad and h[m - 1][S ^ sub] + ruta[sub] < h[m][S]:
+                    h[m][S] = h[m - 1][S ^ sub] + ruta[sub]
+                sub = (sub - 1) & S
+            h[m][S] = min(h[m][S], h[m - 1][S])
+    return h[vehiculos][(1 << n) - 1]
+
+
+OPT_VRP_8 = optimo_vrp(CLIENTES_VRP[:8], (50, 50), 30, 3)
+print('VRP: demanda total 20 clientes', sum(c[2] for c in CLIENTES_VRP), '| 8 clientes', sum(c[2] for c in CLIENTES_VRP[:8]), 'óptimo con 3 vehículos', round(OPT_VRP_8, 2))
+
 OPT_MOCHILA_50 = optimo_mochila(PESOS_50, VALORES_50, CAP_50)
 OPT_MOCHILA_10 = optimo_mochila(PESOS_50[:10], VALORES_50[:10], CAP_10)
 print('mochila 50: capacidad', CAP_50, 'óptimo', OPT_MOCHILA_50, '| 10 objetos: capacidad', CAP_10, 'óptimo', OPT_MOCHILA_10)
@@ -188,6 +232,9 @@ with open(sys.argv[1], 'w', encoding='utf-8') as f:
     f.write('export const MOCHILA_50 = ' + json.dumps({'pesos': PESOS_50, 'valores': VALORES_50, 'capacidad': CAP_50, 'optimo': OPT_MOCHILA_50}) + ';\n')
     f.write('// Portafolio del capítulo 14 (np.random.seed(42)) y su frente de Pareto exacto, [rendimiento, varianza].\n')
     f.write('export const PORTAFOLIO = ' + json.dumps({'mu': MU.tolist(), 'sigma': SIGMA.tolist(), 'frente': FRENTE}) + ';\n')
+    f.write('// Ruteo de vehículos del capítulo 11 (np.random.seed(42)): [x, y, demanda] de cada cliente; depósito (50, 50),\n')
+    f.write('// capacidad 30 y cinco vehículos. La instancia pequeña son los 8 primeros clientes con tres vehículos.\n')
+    f.write('export const VRP = ' + json.dumps({'clientes': CLIENTES_VRP, 'deposito': [50, 50], 'capacidad': 30, 'vehiculos': 5, 'optimo8': round(OPT_VRP_8, 6)}) + ';\n')
     f.write('export const MOCHILA_10 = ' + json.dumps({'pesos': PESOS_50[:10], 'valores': VALORES_50[:10], 'capacidad': CAP_10, 'optimo': OPT_MOCHILA_10}) + ';\n')
 with open(sys.argv[2], 'w', encoding='utf-8') as f:
     json.dump({'optimo_10': mejor, 'ruta_optima_10': ruta_opt, 'pruebas': pruebas}, f)

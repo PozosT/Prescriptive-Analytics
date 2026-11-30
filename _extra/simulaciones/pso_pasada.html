@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PSO con llaves aleatorias, paso a paso</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>PSO con llaves aleatorias, paso a paso</h1>
+<p class="subtitulo">Ruteo de vehículos del capítulo 11 con sus 8 primeros clientes, tres vehículos de capacidad 30 y el depósito en (50, 50). La posición de una partícula es una llave entre 0 y 1 por cliente; el decodificador la convierte en rutas. El óptimo, calculado por programación dinámica, cuesta 317,07. <span class="abrir" id="abrir">(<a href="pso_pasada.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="variante">Decodificador</label><select id="variante"><option value="carga" selected>el del capítulo (menor carga)</option><option value="secuencial">secuencial (variante, no está en el capítulo)</option></select></div>
+  <div class="control"><label for="m">Partículas</label><input type="number" id="m" value="8" min="2" max="12" step="1"></div>
+  <div class="control"><label for="T">Iteraciones</label><input type="number" id="T" value="20" min="1" max="60" step="1"></div>
+  <div class="control"><label for="w">w</label><input type="number" id="w" value="0.5" min="0" max="1.2" step="0.1"></div>
+  <div class="control"><label for="c1">c<sub>1</sub></label><input type="number" id="c1" value="1.5" min="0" max="3" step="0.5"></div>
+  <div class="control"><label for="c2">c<sub>2</sub></label><input type="number" id="c2" value="1.5" min="0" max="3" step="0.5"></div>
+  <div class="control"><label for="semilla">Semilla</label><input type="number" id="semilla" value="2" min="1" step="1"></div>
+  <div class="control"><label for="foco">Partícula que se sigue</label><input type="number" id="foco" value="0" min="0" max="11" step="1"></div>
+  <div class="nota" id="nota-alcance" style="flex-basis:100%"></div>
+</div>
+
+<div class="controles" style="align-items:center">
+  <div class="botones">
+    <button id="reiniciar">Reiniciar</button>
+    <button id="atras">Atrás</button>
+    <button id="adelante" class="principal">Adelante</button>
+    <button id="reproducir">Reproducir</button>
+  </div>
+  <div class="segmentado" role="group" aria-label="Tamaño del paso">
+    <button id="por-paso" aria-pressed="true">Por paso</button>
+    <button id="por-iteracion" aria-pressed="false">Por iteración</button>
+  </div>
+  <div class="control" style="min-width:150px"><label for="velocidad">Velocidad: <span class="valor" id="velocidad-valor"></span></label><input type="range" id="velocidad" min="0" max="5" step="1" value="1"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2 id="titulo-llaves">Llaves</h2>
+  <div id="llaves"></div>
+  <p class="nota">Cada punto es un cliente, ubicado según su llave y coloreado según el vehículo al que lo asigna el decodificador. El orden de izquierda a derecha es el orden en que el decodificador procesa los clientes. Las flechas muestran cómo se movieron las llaves en el último paso.</p>
+</div>
+
+<div class="fila">
+  <div class="panel">
+    <h2 id="titulo-mapa">Rutas</h2>
+    <div class="mapa" id="mapa"></div>
+    <div class="leyenda-trabajos" id="leyenda-mapa"></div>
+  </div>
+  <div class="panel">
+    <h2>Algoritmo</h2>
+    <div class="indicadores">
+      <div class="indicador"><div class="nombre">Iteración</div><div class="cifra" id="i-it"></div><div class="detalle" id="i-paso"></div></div>
+      <div class="indicador"><div class="nombre">Mejor costo global</div><div class="cifra" id="i-g"></div></div>
+    </div>
+    <ol class="seudocodigo" id="seudocodigo">
+      <li>x_i, v_i al azar; p_i ← x_i; g ← mejor</li>
+      <li>para t = 1, …, T:</li>
+      <li>  para cada partícula i:</li>
+      <li>    x_i ← x_i + v_i, recortada a [0, 1]</li>
+      <li>    rutas ← decodificar(x_i); costo</li>
+      <li>    si mejora: p_i ← x_i</li>
+      <li>  g ← la mejor posición vista</li>
+      <li>  v_i ← w v_i + cognitiva + social</li>
+      <li>devolver las rutas de g</li>
+    </ol>
+    <div class="narracion" id="narracion"></div>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2 id="titulo-detalle">Detalle</h2>
+  <div id="detalle" style="overflow-x:auto"></div>
+</div>
+
+<div class="fila">
+  <div class="panel">
+    <h2>Enjambre</h2>
+    <table class="tabla-vecindarios"><thead><tr><th>partícula</th><th>costo</th><th>mejor personal</th><th></th></tr></thead><tbody id="enjambre"></tbody></table>
+  </div>
+  <div class="panel">
+    <h2>Mejor costo global</h2>
+    <div id="g-mejor"></div>
+  </div>
+</div>
+
+<script type="module" src="pso_pasada.js"></script>
+</body>
+</html>

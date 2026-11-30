@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PSO con llaves aleatorias: laboratorio de parámetros</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>PSO con llaves aleatorias: laboratorio de parámetros</h1>
+<p class="subtitulo">Ruteo de vehículos del capítulo 11, con 20 clientes y cinco vehículos de capacidad 30. Cada configuración se corre con las semillas 1 a 10. En el capítulo, una corrida con 50 partículas y 400 iteraciones llegó a 928,35. <span class="abrir" id="abrir">(<a href="pso_laboratorio.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="variante">Decodificador</label><select id="variante"><option value="carga" selected>el del capítulo (menor carga)</option><option value="secuencial">secuencial (variante, no está en el capítulo)</option></select></div>
+  <div class="control"><label for="particulas">Partículas: <span class="valor" id="particulas-valor"></span></label><input type="range" id="particulas" min="0" max="3" step="1"></div>
+  <div class="control"><label for="iteraciones">Iteraciones: <span class="valor" id="iteraciones-valor"></span></label><input type="range" id="iteraciones" min="0" max="3" step="1"></div>
+  <div class="control"><label for="w">w: <span class="valor" id="w-valor"></span></label><input type="range" id="w" min="0" max="4" step="1"></div>
+  <div class="control"><label for="c1">c<sub>1</sub>: <span class="valor" id="c1-valor"></span></label><input type="range" id="c1" min="0" max="3" step="1"></div>
+  <div class="control"><label for="c2">c<sub>2</sub>: <span class="valor" id="c2-valor"></span></label><input type="range" id="c2" min="0" max="3" step="1"></div>
+  <div class="control"><label for="vmax">v<sub>max</sub>: <span class="valor" id="vmax-valor"></span></label><input type="range" id="vmax" min="0" max="3" step="1"></div>
+  <div class="botones">
+    <button id="fijar" class="principal">Fijar para comparar</button>
+    <button id="limpiar">Quitar las fijadas</button>
+  </div>
+  <div class="nota" style="flex-basis:100%">El decodificador secuencial no está en el capítulo: recorre los clientes en el orden de sus llaves y los mete en un vehículo mientras quepan, y luego pasa al siguiente. Sirve para comprobar lo que dice el capítulo, que el resultado depende tanto del decodificador como de la regla de movimiento.</div>
+</div>
+
+<div class="fila">
+  <div class="panel">
+    <h2>Mejores rutas de la semilla mediana</h2>
+    <div class="mapa" id="mapa"></div>
+    <div class="nota" id="nota-mapa"></div>
+  </div>
+  <div class="panel">
+    <h2>Dispersión del enjambre</h2>
+    <div id="g-dispersion"></div>
+    <div class="nota">Distancia media entre las llaves de cada partícula y las de g, en la semilla mediana. Cuando llega a cero, todas las partículas están sobre g y el enjambre deja de explorar.</div>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Comparación de configuraciones</h2>
+  <div id="g-mejor"></div>
+  <div class="nota" style="margin-top:6px">La configuración actual va en negro, con la franja entre la peor y la mejor semilla; las fijadas, en color. El eje horizontal es la fracción de las iteraciones.</div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Resultado final por semilla</h2>
+  <div id="g-final"></div>
+  <div class="nota">Cada punto es una semilla; la raya vertical, la mediana.</div>
+  <div style="overflow-x:auto">
+    <table class="tabla-config">
+      <thead><tr><th>Configuración</th><th>Decod.</th><th>Part.</th><th>Iter.</th><th>w</th><th>c<sub>1</sub></th><th>c<sub>2</sub></th><th>v<sub>max</sub></th><th>Mediana</th><th>Mejor</th><th>Peor</th><th></th></tr></thead>
+      <tbody id="tabla"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Preguntas para explorar</h2>
+  <ol class="preguntas">
+    <li>Compare los dos decodificadores con los mismos parámetros. Mire las rutas: ¿qué diferencia hay en cómo se reparten los clientes entre los vehículos? Relacione la respuesta con la explicación del final del capítulo.</li>
+    <li>Ponga c<sub>1</sub> = 0 y después c<sub>2</sub> = 0. ¿Qué pasa con el resultado y con la dispersión en cada caso? ¿Qué aporta cada atracción?</li>
+    <li>Con v<sub>max</sub> = 0,01, las llaves se mueven muy poco en cada iteración. ¿Cómo cambia la dispersión del enjambre y el resultado? ¿Y con v<sub>max</sub> = 0,3?</li>
+    <li>Compare w = 0, 0,5 y 0,9. ¿Qué papel cumple la inercia cuando las velocidades se recortan a v<sub>max</sub>?</li>
+    <li>Mire cuánto cambia el resultado de una semilla a otra en una misma configuración. ¿Bastaría una corrida de cada configuración, como la del capítulo, para decidir cuál es mejor? El capítulo 16 trata esta pregunta.</li>
+  </ol>
+</div>
+
+<script type="module" src="pso_laboratorio.js"></script>
+</body>
+</html>
