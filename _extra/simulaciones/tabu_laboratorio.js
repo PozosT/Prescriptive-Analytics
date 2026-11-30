@@ -30,7 +30,7 @@ function correr(par) {
     par, corridas, finales: corridas.map((c) => c.fMejor), mediana: corridas[orden[4][1]],
     mejorMed: porPunto("mejor", mediana),
     banda: ev.map((x, k) => { const v = corridas.map((c) => c.serie.mejor[k]); return [x, Math.min(...v), Math.max(...v)]; }),
-    repetidos: porPunto("repetidos", mediana),
+    repetidos: porPunto("repetidos", (v) => v.reduce((a, b) => a + b, 0) / v.length),
     tabu: porPunto("tabu", (v) => (v.length ? 100 * v.reduce((a, b) => a + b, 0) / v.length : null)),
   };
 }
@@ -73,12 +73,17 @@ function pintar() {
     alto: 230, x: {etiqueta: "evaluaciones", dominio: [0, PRESUPUESTO]}, y: {etiqueta: "Mejor longitud encontrada, mediana de 10 semillas", dominio: [540, 1000]},
     referencias: [{y: MEJOR_LIBRO, texto: "556,20"}], formatoX: fmtEv, formatoY: (v, info) => num(v, info ? 2 : 0),
   });
-  const maxRep = Math.max(10, ...configs.flatMap((c) => c.res.repetidos.map((p) => p[1])));
+  const maxRep = Math.max(...configs.flatMap((c) => c.res.repetidos.map((p) => p[1])));
+  const techo = Math.max(10, maxRep * 1.05);
+  // El dominio empieza un poco por debajo de cero para que una línea en cero no quede tapada por el eje
   graficoLineas($("g-repetidos"), {
     series: configs.map((c) => ({nombre: leyendaNombre(c), color: c.color, puntos: c.res.repetidos, ancho: c.actual ? 2.5 : 2})),
-    alto: 180, x: {etiqueta: "evaluaciones", dominio: [0, PRESUPUESTO]}, y: {etiqueta: "Recorridos repetidos acumulados, mediana de 10 semillas", dominio: [0, maxRep * 1.05]},
+    alto: 180, x: {etiqueta: "evaluaciones", dominio: [0, PRESUPUESTO]}, y: {etiqueta: "Recorridos repetidos acumulados por corrida, promedio de 10 semillas", dominio: [-techo * 0.05, techo]},
     formatoX: fmtEv, formatoY: (v, info) => num(v, info ? 1 : 0), leyenda: false,
   });
+  $("nota-repetidos").textContent = maxRep === 0
+    ? "En ninguna corrida de las configuraciones que se muestran la búsqueda volvió a un recorrido ya visitado, y por eso la línea se queda en cero. Pruebe una permanencia de 0 a 5 para ver los ciclos."
+    : "";
   graficoLineas($("g-tabu"), {
     series: configs.map((c) => ({nombre: leyendaNombre(c), color: c.color, puntos: c.res.tabu, ancho: c.actual ? 2.5 : 2})),
     alto: 180, x: {etiqueta: "evaluaciones", dominio: [0, PRESUPUESTO]}, y: {etiqueta: "Vecinos evaluados que son tabú, en cada tramo de 1000 evaluaciones (%)", dominio: [0, 100]},
