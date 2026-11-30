@@ -6,6 +6,7 @@ Las páginas están en `_extra/simulaciones/`, que el libro publica en `simulaci
 - `prueba_recocido.mjs` compara el JavaScript con esas referencias y revisa las invariantes de las simulaciones del recocido.
 - `referencias_taller.py`, `referencias_flujo.py` y `referencias_hormigas.py` toman el código de los capítulos 6, 8, 9 y 10 (evaluación de los talleres, VND, cruces, mutaciones, elección y feromona de la colonia) y guardan casos con los sorteos fijados; `prueba_vns.mjs`, `prueba_ag.mjs` y `prueba_hormigas.mjs` comprueban que `taller.js`, `flujo.js` y `hormigas.js` dan los mismos resultados y revisan sus invariantes.
 - `generar_instancias.py` también escribe los talleres del capítulo 8 (con sus óptimos, por ramificación y acotamiento) y las mochilas del capítulo 10 (con sus óptimos, por programación dinámica).
+- `referencias_nsga2.py` toma el código de NSGA-II del capítulo 14 (objetivos, frentes, apiñamiento, torneo, cruce y mutación, con los sorteos fijados); `prueba_nsga2.mjs` lo compara con `nsga2.js` y revisa el frente exacto del portafolio, que `generar_instancias.py` calcula resolviendo, para cada rendimiento, el problema de mínima varianza en cada soporte posible.
 - `referencias_tabu.py` ejecuta la función `busqueda_tabu` del cuaderno del capítulo 5, con el orden de los vecinos fijo, y guarda sus trayectorias en `referencias_tabu.json`; `prueba_tabu.mjs` comprueba que `tabu.js` las reproduce iteración por iteración y revisa las invariantes de las simulaciones de la búsqueda tabú.
 
 ```bash
@@ -19,4 +20,8 @@ python referencias_flujo.py ../../08_LNS/busqueda_vecindarios_grandes.ipynb ../.
 node prueba_ag.mjs ../../_extra/simulaciones referencias_flujo.json
 python referencias_hormigas.py ../../10_Colonia_hormigas/colonia_hormigas.ipynb referencias_hormigas.json
 node prueba_hormigas.mjs ../../_extra/simulaciones referencias_hormigas.json
+python referencias_nsga2.py ../../14_Multiobjetivo/optimizacion_multiobjetivo.ipynb referencias_nsga2.json
+node prueba_nsga2.mjs ../../_extra/simulaciones referencias_nsga2.json
 ```
+
+Las simulaciones evitan funciones como `Math.log` o `Math.cos` en los cálculos que se repiten, porque pueden diferir en el último decimal entre motores de JavaScript y, con la misma semilla, dar corridas distintas en navegadores distintos. Por eso la mutación gaussiana de NSGA-II usa la suma de 12 uniformes menos 6, una aproximación de la normal estándar.

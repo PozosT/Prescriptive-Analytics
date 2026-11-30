@@ -118,6 +118,53 @@ def optimo_mochila(pesos, valores, capacidad):
     return mejor[capacidad]
 
 
+# ----------------------------------------------------------------------
+# Portafolio del capítulo 14 (np.random.seed(42), cinco activos) y su frente de Pareto exacto
+# ----------------------------------------------------------------------
+np.random.seed(42)
+MU = np.random.uniform(0.05, 0.25, 5)
+A_cov = np.random.rand(5, 5) * 0.05
+SIGMA = A_cov @ A_cov.T
+np.fill_diagonal(SIGMA, np.diag(SIGMA) + 0.001)
+
+
+def frente_markowitz(mu, sigma, puntos=150):
+    """Frente exacto de mín. varianza con pesos no negativos que suman 1. Para cada rendimiento r,
+    resuelve el problema con igualdades en cada soporte posible y se queda con la menor varianza
+    entre las soluciones con pesos no negativos; el óptimo del problema con desigualdades es una de ellas."""
+    n = len(mu)
+    soportes = [[i for i in range(n) if m >> i & 1] for m in range(1, 2 ** n)]
+    def min_var(r=None):
+        mejor = (np.inf, None)
+        for S in soportes:
+            s, m = sigma[np.ix_(S, S)], mu[S]
+            if r is None:
+                inv1 = np.linalg.solve(s, np.ones(len(S)))
+                w = inv1 / inv1.sum()
+            elif len(S) == 1:
+                if abs(m[0] - r) > 1e-12: continue
+                w = np.ones(1)
+            else:
+                A = np.vstack([m, np.ones(len(S))])
+                if np.linalg.matrix_rank(A) < 2: continue
+                si_At = np.linalg.solve(s, A.T)
+                w = si_At @ np.linalg.solve(A @ si_At, np.array([r, 1.0]))
+            if (w < -1e-12).any(): continue
+            x = np.zeros(n); x[S] = np.maximum(w, 0)
+            v = x @ sigma @ x
+            if v < mejor[0]: mejor = (v, x)
+        return mejor
+    v0, w0 = min_var()
+    r0, rmax = float(mu @ w0), float(mu.max())
+    frente = [(r0, float(v0))]
+    for r in np.linspace(r0, rmax, puntos)[1:]:
+        v, w = min_var(r)
+        frente.append((float(r), float(v)))
+    return frente
+
+FRENTE = frente_markowitz(MU, SIGMA)
+print('portafolio: rendimientos', np.round(MU, 4), '| frente de', round(FRENTE[0][0], 4), 'a', round(FRENTE[-1][0], 4))
+
 OPT_MOCHILA_50 = optimo_mochila(PESOS_50, VALORES_50, CAP_50)
 OPT_MOCHILA_10 = optimo_mochila(PESOS_50[:10], VALORES_50[:10], CAP_10)
 print('mochila 50: capacidad', CAP_50, 'óptimo', OPT_MOCHILA_50, '| 10 objetos: capacidad', CAP_10, 'óptimo', OPT_MOCHILA_10)
@@ -139,6 +186,8 @@ with open(sys.argv[1], 'w', encoding='utf-8') as f:
     f.write('// Mochila del capítulo 10 (np.random.seed(123456789)); la de 10 objetos son los 10 primeros,\n')
     f.write('// con capacidad igual al 40 % de la suma de sus pesos, como la de 50.\n')
     f.write('export const MOCHILA_50 = ' + json.dumps({'pesos': PESOS_50, 'valores': VALORES_50, 'capacidad': CAP_50, 'optimo': OPT_MOCHILA_50}) + ';\n')
+    f.write('// Portafolio del capítulo 14 (np.random.seed(42)) y su frente de Pareto exacto, [rendimiento, varianza].\n')
+    f.write('export const PORTAFOLIO = ' + json.dumps({'mu': MU.tolist(), 'sigma': SIGMA.tolist(), 'frente': FRENTE}) + ';\n')
     f.write('export const MOCHILA_10 = ' + json.dumps({'pesos': PESOS_50[:10], 'valores': VALORES_50[:10], 'capacidad': CAP_10, 'optimo': OPT_MOCHILA_10}) + ';\n')
 with open(sys.argv[2], 'w', encoding='utf-8') as f:
     json.dump({'optimo_10': mejor, 'ruta_optima_10': ruta_opt, 'pruebas': pruebas}, f)

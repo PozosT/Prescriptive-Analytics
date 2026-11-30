@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NSGA-II: laboratorio de parámetros</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>NSGA-II: laboratorio de parámetros</h1>
+<p class="subtitulo">Selección de portafolio del capítulo 14. Cada configuración se corre con las semillas 1 a 10. La calidad de un frente se mide con su hipervolumen, el área del espacio de los objetivos que domina, como porcentaje del hipervolumen del frente exacto. <span class="abrir" id="abrir">(<a href="nsga2_laboratorio.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="N">Población N: <span class="valor" id="N-valor"></span></label><input type="range" id="N" min="0" max="4" step="1"></div>
+  <div class="control"><label for="G">Generaciones: <span class="valor" id="G-valor"></span></label><input type="range" id="G" min="0" max="4" step="1"></div>
+  <div class="control"><label for="pc">p<sub>c</sub>: <span class="valor" id="pc-valor"></span></label><input type="range" id="pc" min="0" max="3" step="1"></div>
+  <div class="control"><label for="pm">p<sub>m</sub> por peso: <span class="valor" id="pm-valor"></span></label><input type="range" id="pm" min="0" max="4" step="1"></div>
+  <div class="control"><label for="sigma">σ: <span class="valor" id="sigma-valor"></span></label><input type="range" id="sigma" min="0" max="3" step="1"></div>
+  <div class="botones">
+    <button id="fijar" class="principal">Fijar para comparar</button>
+    <button id="limpiar">Quitar las fijadas</button>
+  </div>
+  <div class="nota" style="flex-basis:100%">Los valores por omisión son los del capítulo: 100 portafolios, 100 generaciones, p<sub>c</sub> = 0,9, p<sub>m</sub> = 0,1 y σ = 0,1.</div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Primer frente de la semilla mediana</h2>
+  <div id="espacio"></div>
+  <div class="leyenda-trabajos" id="leyenda"></div>
+  <div class="nota" id="nota-espacio"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Comparación de configuraciones</h2>
+  <div id="g-hv"></div>
+  <div class="nota" style="margin-top:6px">La configuración actual va en negro, con la franja entre la peor y la mejor semilla; las fijadas, en color. El eje horizontal es la fracción de las generaciones, para comparar configuraciones con distinto número de generaciones.</div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Resultado final por semilla</h2>
+  <div id="g-final"></div>
+  <div class="nota">Cada punto es una semilla; la raya vertical, la mediana.</div>
+  <div style="overflow-x:auto">
+    <table class="tabla-config">
+      <thead><tr><th>Configuración</th><th>N</th><th>Gen.</th><th>p<sub>c</sub></th><th>p<sub>m</sub></th><th>σ</th><th>Hipervolumen</th><th>Peor</th><th>Puntos</th><th>Cobertura</th><th></th></tr></thead>
+      <tbody id="tabla"></tbody>
+    </table>
+  </div>
+  <p class="nota">Hipervolumen, puntos del primer frente y cobertura son medianas de las 10 semillas. La cobertura es la fracción del rango de rendimientos del frente exacto que abarca el frente encontrado.</p>
+</div>
+
+<div class="panel">
+  <h2>Preguntas para explorar</h2>
+  <ol class="preguntas">
+    <li>Ponga p<sub>m</sub> = 0, de modo que los hijos solo salen del cruce. ¿Qué parte del frente exacto deja de cubrir el algoritmo? Recuerde qué hace el cruce aritmético con los pesos de los padres.</li>
+    <li>Ahora deje la mutación y ponga p<sub>c</sub> = 0. ¿Cambia el hipervolumen? ¿Qué aporta el cruce en este problema?</li>
+    <li>Con σ = 0,01, la mutación mueve los pesos muy poco. Compare con σ = 0,1 y explique la diferencia con lo que observó en la primera pregunta.</li>
+    <li>Con 100 portafolios, compare 5, 10, 25 y 100 generaciones. ¿Cuántas hacen falta para que el hipervolumen pase del 99 %? Mire también cuántos puntos tiene el primer frente al comienzo y al final.</li>
+    <li>Mire cuánto cambia el hipervolumen de una semilla a otra en una misma configuración. ¿Bastaría una corrida de cada configuración para decidir cuál es mejor? El capítulo 16 trata esta pregunta.</li>
+  </ol>
+</div>
+
+<script type="module" src="nsga2_laboratorio.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NSGA-II, generación por generación</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>NSGA-II, generación por generación</h1>
+<p class="subtitulo">Selección de portafolio del capítulo 14, con cinco activos. Cada punto es un portafolio, con su riesgo (la varianza) en el eje horizontal y su rendimiento esperado en el vertical; se busca más rendimiento con menos riesgo. La línea punteada es el frente de Pareto exacto, calculado aparte. <span class="abrir" id="abrir">(<a href="nsga2_pasada.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="N">Población N</label><input type="number" id="N" value="10" min="4" max="30" step="2"></div>
+  <div class="control"><label for="G">Generaciones</label><input type="number" id="G" value="10" min="1" max="40" step="1"></div>
+  <div class="control"><label for="pc">p<sub>c</sub></label><input type="number" id="pc" value="0.9" min="0" max="1" step="0.1"></div>
+  <div class="control"><label for="pm">p<sub>m</sub> por peso</label><input type="number" id="pm" value="0.1" min="0" max="1" step="0.05"></div>
+  <div class="control"><label for="sigma">σ de la mutación</label><input type="number" id="sigma" value="0.1" min="0" max="1" step="0.05"></div>
+  <div class="control"><label for="semilla">Semilla</label><input type="number" id="semilla" value="1" min="1" step="1"></div>
+</div>
+
+<div class="controles" style="align-items:center">
+  <div class="botones">
+    <button id="reiniciar">Reiniciar</button>
+    <button id="atras">Atrás</button>
+    <button id="adelante" class="principal">Adelante</button>
+    <button id="reproducir">Reproducir</button>
+  </div>
+  <div class="segmentado" role="group" aria-label="Tamaño del paso">
+    <button id="por-paso" aria-pressed="true">Por paso</button>
+    <button id="por-generacion" aria-pressed="false">Por generación</button>
+  </div>
+  <div class="control" style="min-width:150px"><label for="velocidad">Velocidad: <span class="valor" id="velocidad-valor"></span></label><input type="range" id="velocidad" min="0" max="5" step="1" value="1"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2 id="titulo-espacio">Espacio de los objetivos</h2>
+  <div id="espacio"></div>
+  <div class="leyenda-trabajos" id="leyenda"></div>
+</div>
+
+<div class="fila">
+  <div class="panel">
+    <h2>Algoritmo</h2>
+    <div class="indicadores">
+      <div class="indicador"><div class="nombre">Generación</div><div class="cifra" id="i-gen"></div><div class="detalle" id="i-paso"></div></div>
+      <div class="indicador"><div class="nombre">Hipervolumen</div><div class="cifra" id="i-hv"></div><div class="detalle">del frente exacto</div></div>
+    </div>
+    <ol class="seudocodigo" id="seudocodigo">
+      <li>P ← N portafolios al azar</li>
+      <li>para t = 1, …, G:</li>
+      <li>  Q ← N hijos de P</li>
+      <li>  R ← P ∪ Q; ordenar R en frentes</li>
+      <li>  P ← frentes enteros mientras quepan</li>
+      <li>  completar por mayor apiñamiento</li>
+      <li>devolver el primer frente de P</li>
+    </ol>
+    <div class="narracion" id="narracion"></div>
+  </div>
+  <div class="panel">
+    <h2 id="titulo-tabla">Población</h2>
+    <div style="max-height:420px;overflow-y:auto">
+      <p class="nota" style="margin:0 0 4px">P: padres; Q: hijos.</p>
+      <table class="tabla-vecindarios"><thead><tr><th>#</th><th>rendimiento</th><th>riesgo</th><th>frente</th><th>apiñamiento</th><th></th></tr></thead><tbody id="tabla"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="nsga2_pasada.js"></script>
+</body>
+</html>

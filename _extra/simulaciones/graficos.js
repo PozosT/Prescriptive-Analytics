@@ -332,3 +332,57 @@ export function mapaCalor(contenedor, {valores, maximo = 1, etiquetaFila = (f) =
   if (marcar !== null) el("rect", {x: m.izq + marcar * w, y: m.arr - 1, width: w, height: celdaAlto * F + 2, fill: "none", stroke: "#1a1a2e", "stroke-width": 1.5}, svg);
   return svg;
 }
+
+/**
+ * Diagrama de dispersión con marcas de dos formas, anillos, cruces, rectángulos y una curva de referencia.
+ * `puntos`: [{x, y, color, forma: "circulo" | "triangulo", anillo, tachado, hueco, info}].
+ */
+export function dispersion(contenedor, {puntos, curva = null, rectangulos = [], dominio, etiquetaX = "", etiquetaY = "", formatoX = String, formatoY = String, alto = 340}) {
+  contenedor.replaceChildren();
+  contenedor.classList.add("grafico");
+  const ancho = Math.max(260, contenedor.clientWidth || 600), m = {izq: 56, der: 14, arr: 10, aba: 36};
+  const [[x0, x1], [y0, y1]] = dominio;
+  const X = (v) => m.izq + ((v - x0) / (x1 - x0)) * (ancho - m.izq - m.der);
+  const Y = (v) => m.arr + (1 - (v - y0) / (y1 - y0)) * (alto - m.arr - m.aba);
+  if (etiquetaY) { const t = document.createElement("div"); t.className = "titulo-eje-y"; t.textContent = etiquetaY; contenedor.appendChild(t); }
+  const svg = el("svg", {viewBox: `0 0 ${ancho} ${alto}`, width: ancho, height: alto}, contenedor);
+  for (const v of marcasLineales(y0, y1, 5)) {
+    el("line", {x1: m.izq, x2: ancho - m.der, y1: Y(v), y2: Y(v), class: "rejilla"}, svg);
+    el("text", {x: m.izq - 6, y: Y(v) + 4, "text-anchor": "end", class: "marca"}, svg).textContent = formatoY(v);
+  }
+  for (const v of marcasLineales(x0, x1, Math.max(3, Math.floor(ancho / 100)))) {
+    el("line", {x1: X(v), x2: X(v), y1: m.arr, y2: alto - m.aba, class: "rejilla"}, svg);
+    el("text", {x: X(v), y: alto - m.aba + 16, "text-anchor": "middle", class: "marca"}, svg).textContent = formatoX(v);
+  }
+  el("line", {x1: m.izq, x2: ancho - m.der, y1: alto - m.aba, y2: alto - m.aba, class: "eje"}, svg);
+  el("text", {x: ancho - m.der, y: alto - 3, "text-anchor": "end", class: "etiqueta-eje"}, svg).textContent = etiquetaX;
+  const idRecorte = "rec-" + Math.random().toString(36).slice(2);
+  el("rect", {x: m.izq, y: m.arr, width: ancho - m.izq - m.der, height: alto - m.arr - m.aba}, el("clipPath", {id: idRecorte}, el("defs", {}, svg)));
+  const g = el("g", {"clip-path": `url(#${idRecorte})`}, svg);
+  for (const r of rectangulos)
+    el("rect", {x: Math.min(X(r.x0), X(r.x1)), y: Math.min(Y(r.y0), Y(r.y1)), width: Math.abs(X(r.x1) - X(r.x0)), height: Math.abs(Y(r.y1) - Y(r.y0)),
+      fill: r.color || "#eda100", "fill-opacity": r.opacidad ?? 0.12, stroke: r.color || "#eda100", "stroke-width": 1.2, "stroke-dasharray": "3 2"}, g);
+  if (curva) el("polyline", {points: curva.map(([x, y]) => `${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join(" "), fill: "none", stroke: "#1a1a2e", "stroke-width": 1.5, "stroke-dasharray": "5 3"}, g);
+  const info = document.createElement("div");
+  info.className = "info-cursor";
+  contenedor.appendChild(info);
+  for (const p of puntos) {
+    const cx = X(p.x), cy = Y(p.y), grupo = el("g", {}, g);
+    if (p.anillo) el("circle", {cx, cy, r: 10, fill: "none", stroke: "#1a1a2e", "stroke-width": 2}, grupo);
+    const relleno = p.hueco ? "#ffffff" : p.color;
+    if (p.forma === "triangulo") el("path", {d: `M${cx},${cy - 7} L${cx + 6.5},${cy + 5} L${cx - 6.5},${cy + 5} Z`, fill: relleno, stroke: p.hueco ? p.color : "#ffffff", "stroke-width": p.hueco ? 2 : 1.5}, grupo);
+    else el("circle", {cx, cy, r: 5.5, fill: relleno, stroke: p.hueco ? p.color : "#ffffff", "stroke-width": p.hueco ? 2 : 1.5}, grupo);
+    if (p.tachado) { el("line", {x1: cx - 6, y1: cy - 6, x2: cx + 6, y2: cy + 6, stroke: "#b42318", "stroke-width": 2}, grupo); el("line", {x1: cx - 6, y1: cy + 6, x2: cx + 6, y2: cy - 6, stroke: "#b42318", "stroke-width": 2}, grupo); }
+    if (p.etiqueta !== undefined) el("text", {x: cx + 8, y: cy - 6, class: "marca"}, grupo).textContent = p.etiqueta;
+    if (p.info) {
+      grupo.addEventListener("pointerenter", () => {
+        info.innerHTML = p.info; info.style.display = "block";
+        const caja = svg.getBoundingClientRect(), izq = (cx / ancho) * caja.width;
+        info.style.left = izq > caja.width * 0.6 ? `${izq - info.offsetWidth - 12}px` : `${izq + 12}px`;
+        info.style.top = `${svg.offsetTop + (cy / alto) * caja.height - 10}px`;
+      });
+      grupo.addEventListener("pointerleave", () => { info.style.display = "none"; });
+    }
+  }
+  return {svg, X, Y};
+}
