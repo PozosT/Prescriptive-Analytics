@@ -196,7 +196,7 @@ export function graficoPuntos(contenedor, {grupos, formato = String, etiquetaX =
     const med = ordenados.length % 2 ? ordenados[(ordenados.length - 1) / 2] : (ordenados[ordenados.length / 2 - 1] + ordenados[ordenados.length / 2]) / 2;
     el("line", {x1: X(med), x2: X(med), y1: yc - 11, y2: yc + 11, stroke: "var(--tinta)", "stroke-width": 2}, svg);
     for (const v of g.valores) {
-      const c = el("circle", {cx: X(v.valor), cy: yc, r: 5, fill: g.color, "fill-opacity": 0.75, stroke: "var(--superficie)", "stroke-width": 2}, svg);
+      const c = el("circle", {cx: X(v.valor), cy: yc + (v.dy || 0), r: 5, fill: g.color, "fill-opacity": 0.75, stroke: "var(--superficie)", "stroke-width": 2}, svg);
       c.addEventListener("pointerenter", () => {
         info.innerHTML = `<div class="info-x">${g.nombre}</div><div>${v.etiqueta}: <b>${formato(v.valor)}</b></div>`;
         info.style.display = "block";
@@ -237,5 +237,98 @@ export function mapaRecorrido(contenedor, coord, {ruta, sale = [], entra = [], p
     el("circle", {cx: x, cy: y, r: etiquetas ? radio : 4}, g);
     if (etiquetas) el("text", {x, y}, g).textContent = k;
   });
+  return svg;
+}
+
+/** Colores de los trabajos en los diagramas de Gantt (paleta validada; cada barra lleva su etiqueta). */
+export const COLORES_TRABAJOS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"];
+
+/**
+ * Diagrama de Gantt. `barras`: [{maquina, inicio, duracion, trabajo, etiqueta, resaltada}].
+ * Opcionales: `horizonte` (eje fijo), `referencias` [{x, texto}], `colores` (por trabajo o una función).
+ */
+export function gantt(contenedor, {barras, M, horizonte, referencias = [], color = (b) => COLORES_TRABAJOS[b.trabajo % COLORES_TRABAJOS.length], etiquetaMaquina = (m) => `M${m}`, alto = null, infoBarra = null}) {
+  contenedor.replaceChildren();
+  contenedor.classList.add("grafico");
+  const ancho = Math.max(260, contenedor.clientWidth || 600), fila = 26;
+  const m = {izq: 34, der: 12, arr: 6, aba: 30};
+  const H = alto || m.arr + m.aba + fila * M;
+  const fin = horizonte || Math.max(1, ...barras.map((b) => b.inicio + b.duracion));
+  const X = (v) => m.izq + (v / fin) * (ancho - m.izq - m.der);
+  const svg = el("svg", {viewBox: `0 0 ${ancho} ${H}`, width: ancho, height: H, role: "img", "aria-label": "Diagrama de Gantt"}, contenedor);
+  for (const v of marcasLineales(0, fin, Math.max(3, Math.floor(ancho / 90)))) {
+    el("line", {x1: X(v), x2: X(v), y1: m.arr, y2: H - m.aba, class: "rejilla"}, svg);
+    el("text", {x: X(v), y: H - m.aba + 15, "text-anchor": "middle", class: "marca"}, svg).textContent = v;
+  }
+  el("text", {x: ancho - m.der, y: H - 3, "text-anchor": "end", class: "etiqueta-eje"}, svg).textContent = "tiempo";
+  for (let k = 0; k < M; k++)
+    el("text", {x: m.izq - 6, y: m.arr + fila * (k + 0.5) + 4, "text-anchor": "end", class: "marca"}, svg).textContent = etiquetaMaquina(k);
+  const info = document.createElement("div");
+  info.className = "info-cursor";
+  contenedor.appendChild(info);
+  for (const b of barras) {
+    const x0 = X(b.inicio), w = Math.max(1, X(b.inicio + b.duracion) - x0), y0 = m.arr + fila * b.maquina + 3;
+    const g = el("g", {}, svg);
+    el("rect", {x: x0 + 1, y: y0, width: Math.max(1, w - 2), height: fila - 6, rx: 3, fill: color(b), "fill-opacity": b.atenuada ? 0.25 : 0.85,
+      stroke: b.resaltada ? "#1a1a2e" : "none", "stroke-width": b.resaltada ? 2.5 : 0}, g);
+    if (w > 16) el("text", {x: x0 + w / 2, y: y0 + (fila - 6) / 2 + 4, "text-anchor": "middle", class: "texto-barra"}, g).textContent = b.etiqueta;
+    if (infoBarra) {
+      g.addEventListener("pointerenter", () => {
+        info.innerHTML = infoBarra(b);
+        info.style.display = "block";
+        const caja = svg.getBoundingClientRect(), izq = ((x0 + w) / ancho) * caja.width;
+        info.style.left = izq > caja.width * 0.65 ? `${(x0 / ancho) * caja.width - info.offsetWidth - 6}px` : `${izq + 6}px`;
+        info.style.top = `${svg.offsetTop + (y0 / H) * caja.height}px`;
+      });
+      g.addEventListener("pointerleave", () => { info.style.display = "none"; });
+    }
+  }
+  for (const r of referencias) {
+    el("line", {x1: X(r.x), x2: X(r.x), y1: m.arr - 2, y2: H - m.aba, class: r.clase || "referencia"}, svg);
+    const cerca = X(r.x) > ancho - m.der - 75;
+    el("text", {x: cerca ? X(r.x) - 3 : X(r.x) + 3, y: r.arriba ? m.arr + 9 : H - m.aba - 3, "text-anchor": cerca ? "end" : "start", class: "texto-referencia"}, svg).textContent = r.texto;
+  }
+  return svg;
+}
+
+/** Color de una escala secuencial azul, de claro (0) a oscuro (1). */
+export function azulSecuencial(t) {
+  const a = [242, 246, 252], b = [28, 79, 156], u = Math.min(Math.max(t, 0), 1);
+  return `rgb(${a.map((x, k) => Math.round(x + (b[k] - x) * u)).join(",")})`;
+}
+
+/**
+ * Mapa de calor: una fila por elemento y una columna por iteración.
+ * `valores[c][f]` es el valor de la fila f en la columna c, entre 0 y `maximo`.
+ */
+export function mapaCalor(contenedor, {valores, maximo = 1, etiquetaFila = (f) => f, etiquetaColumnas = "iteración", marcar = null, formato = (v) => v.toFixed(2), titulo = ""}) {
+  contenedor.replaceChildren();
+  contenedor.classList.add("grafico");
+  const C = valores.length, F = valores[0].length;
+  const ancho = Math.max(260, contenedor.clientWidth || 600), m = {izq: 34, der: 8, arr: 4, aba: 30};
+  const celdaAlto = Math.max(6, Math.min(18, Math.floor(320 / F)));
+  const alto = m.arr + m.aba + celdaAlto * F, w = (ancho - m.izq - m.der) / C;
+  const svg = el("svg", {viewBox: `0 0 ${ancho} ${alto}`, width: ancho, height: alto, role: "img", "aria-label": titulo}, contenedor);
+  const info = document.createElement("div");
+  info.className = "info-cursor";
+  contenedor.appendChild(info);
+  for (let c = 0; c < C; c++) for (let f = 0; f < F; f++) {
+    const r = el("rect", {x: m.izq + c * w, y: m.arr + f * celdaAlto, width: Math.max(w - (w > 4 ? 1 : 0), 1), height: celdaAlto - (celdaAlto > 8 ? 1 : 0), fill: valores[c][f] === null ? "#f7f7f5" : azulSecuencial(valores[c][f] / maximo)}, svg);
+    if (valores[c][f] === null) continue;
+    r.addEventListener("pointerenter", () => {
+      info.innerHTML = `<div class="info-x">${etiquetaColumnas} ${c}</div><div>${etiquetaFila(f)}: <b>${formato(valores[c][f])}</b></div>`;
+      info.style.display = "block";
+      const caja = svg.getBoundingClientRect(), izq = ((m.izq + (c + 1) * w) / ancho) * caja.width;
+      info.style.left = izq > caja.width * 0.65 ? `${((m.izq + c * w) / ancho) * caja.width - info.offsetWidth - 6}px` : `${izq + 6}px`;
+      info.style.top = `${svg.offsetTop + ((m.arr + f * celdaAlto) / alto) * caja.height}px`;
+    });
+    r.addEventListener("pointerleave", () => { info.style.display = "none"; });
+  }
+  const paso = Math.max(1, Math.round(F / 12));
+  for (let f = 0; f < F; f += paso) el("text", {x: m.izq - 5, y: m.arr + (f + 0.5) * celdaAlto + 3.5, "text-anchor": "end", class: "marca"}, svg).textContent = etiquetaFila(f);
+  for (const v of marcasLineales(0, C - 1, Math.max(3, Math.floor(ancho / 90)))) if (Number.isInteger(v))
+    el("text", {x: m.izq + (v + 0.5) * w, y: alto - m.aba + 15, "text-anchor": "middle", class: "marca"}, svg).textContent = v;
+  el("text", {x: ancho - m.der, y: alto - 3, "text-anchor": "end", class: "etiqueta-eje"}, svg).textContent = etiquetaColumnas;
+  if (marcar !== null) el("rect", {x: m.izq + marcar * w, y: m.arr - 1, width: w, height: celdaAlto * F + 2, fill: "none", stroke: "#1a1a2e", "stroke-width": 1.5}, svg);
   return svg;
 }

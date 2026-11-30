@@ -1,5 +1,5 @@
 """Genera instancias.js y referencias_python.json para las simulaciones.
-Replica las instancias de los capítulos 1 a 6 (np.random.seed(42))."""
+Replica las instancias de los capítulos 1 a 6 (np.random.seed(42)) y los talleres del capítulo 8."""
 import json, itertools, sys, random
 import numpy as np
 
@@ -43,11 +43,102 @@ for n, d in ((10, d10), (50, D)):
             movs.append({'i': i, 'j': j, 'delta': float(delta), 'costo_nuevo': costo(nueva, d)})
         pruebas.append({'n': n, 'ruta': r, 'costo': costo(r, d), 'movimientos': movs})
 
+# ----------------------------------------------------------------------
+# Talleres del capítulo 8
+# ----------------------------------------------------------------------
+TALLER_3x3 = [[(0, 3), (1, 2), (2, 2)], [(0, 2), (2, 1), (1, 4)], [(1, 4), (0, 3), (2, 3)]]
+random.seed(42); np.random.seed(42)
+TALLER_6x6 = []
+for j in range(6):
+    maquinas = list(range(6)); random.shuffle(maquinas)
+    TALLER_6x6.append([(m, random.randint(1, 10)) for m in maquinas])
+np.random.seed(42); random.seed(42)
+FLUJO_20x5 = np.random.randint(1, 100, size=(20, 5)).tolist()
+
+
+def optimo_taller(trabajos):
+    """Óptimo del taller de trabajos por ramificación y acotamiento sobre los programas
+    activos de Giffler y Thompson, con la cota de la carga restante de máquinas y trabajos."""
+    n = len(trabajos)
+    M = 1 + max(m for t in trabajos for m, _ in t)
+    mejor = [sum(p for t in trabajos for _, p in t)]
+
+    def cota(sig, fin_trab, libre_maq):
+        c = 0
+        for j in range(n):
+            c = max(c, fin_trab[j] + sum(p for _, p in trabajos[j][sig[j]:]))
+        resto = [0] * M
+        for j in range(n):
+            for m, p in trabajos[j][sig[j]:]:
+                resto[m] += p
+        for m in range(M):
+            if resto[m]:
+                ini = min(fin_trab[j] for j in range(n) if any(mm == m for mm, _ in trabajos[j][sig[j]:]))
+                c = max(c, max(libre_maq[m], ini) + resto[m])
+        return max(c, max(libre_maq))
+
+    def rama(sig, fin_trab, libre_maq):
+        if all(sig[j] == len(trabajos[j]) for j in range(n)):
+            mejor[0] = min(mejor[0], max(libre_maq))
+            return
+        if cota(sig, fin_trab, libre_maq) >= mejor[0]:
+            return
+        disp = [(max(fin_trab[j], libre_maq[trabajos[j][sig[j]][0]]), j) for j in range(n) if sig[j] < len(trabajos[j])]
+        # Giffler y Thompson: operación de menor terminación y su conflicto en la misma máquina
+        fin_min, j_star = min((ini + trabajos[j][sig[j]][1], j) for ini, j in disp)
+        m_star = trabajos[j_star][sig[j_star]][0]
+        conflicto = [(ini, j) for ini, j in disp if trabajos[j][sig[j]][0] == m_star and ini < fin_min]
+        for ini, j in sorted(conflicto):
+            m, p = trabajos[j][sig[j]]
+            s2, f2, l2 = sig[:], fin_trab[:], libre_maq[:]
+            s2[j] += 1; f2[j] = ini + p; l2[m] = ini + p
+            rama(s2, f2, l2)
+
+    rama([0] * n, [0] * n, [0] * M)
+    return mejor[0]
+
+
+OPT_3x3, OPT_6x6 = optimo_taller(TALLER_3x3), optimo_taller(TALLER_6x6)
+
+# ----------------------------------------------------------------------
+# Mochila del capítulo 10 (generar_problema_mochila con la semilla 123456789)
+# ----------------------------------------------------------------------
+np.random.seed(123456789)
+PESOS_50 = np.random.randint(1, 40, size=50).tolist()
+VALORES_50 = np.random.randint(10, 100, size=50).tolist()
+CAP_50 = int(sum(PESOS_50) * 0.4)
+CAP_10 = int(sum(PESOS_50[:10]) * 0.4)
+
+
+def optimo_mochila(pesos, valores, capacidad):
+    mejor = [0] * (capacidad + 1)
+    for w, v in zip(pesos, valores):
+        for c in range(capacidad, w - 1, -1):
+            mejor[c] = max(mejor[c], mejor[c - w] + v)
+    return mejor[capacidad]
+
+
+OPT_MOCHILA_50 = optimo_mochila(PESOS_50, VALORES_50, CAP_50)
+OPT_MOCHILA_10 = optimo_mochila(PESOS_50[:10], VALORES_50[:10], CAP_10)
+print('mochila 50: capacidad', CAP_50, 'óptimo', OPT_MOCHILA_50, '| 10 objetos: capacidad', CAP_10, 'óptimo', OPT_MOCHILA_10)
+print('taller 3x3 óptimo', OPT_3x3, '| taller 6x6 óptimo', OPT_6x6)
+
 with open(sys.argv[1], 'w', encoding='utf-8') as f:
     f.write('// Generado por generar_instancias.py a partir de np.random.seed(42), como en los capítulos 1 a 6.\n')
     f.write('// No se edita a mano.\n')
     f.write('export const CIUDADES_50 = ' + json.dumps([[round(float(x), 6), round(float(y), 6)] for x, y in ciudades]) + ';\n')
     f.write(f'export const OPTIMO_10 = {round(mejor, 6)};\n')
     f.write(f'export const RUTA_OPTIMA_10 = {json.dumps(ruta_opt)};\n')
+    f.write('// Talleres del capítulo 8: el de 3 x 3 escrito a mano, el de 6 x 6 con random.seed(42) y el\n')
+    f.write('// taller de flujo de 20 x 5 con np.random.seed(42). Cada trabajo es una lista de [máquina, tiempo].\n')
+    f.write('export const TALLER_3x3 = ' + json.dumps(TALLER_3x3) + ';\n')
+    f.write('export const TALLER_6x6 = ' + json.dumps(TALLER_6x6) + ';\n')
+    f.write(f'export const OPTIMO_TALLER_3x3 = {OPT_3x3};\n')
+    f.write(f'export const OPTIMO_TALLER_6x6 = {OPT_6x6};\n')
+    f.write('export const FLUJO_20x5 = ' + json.dumps(FLUJO_20x5) + ';  // tiempos[trabajo][máquina]\n')
+    f.write('// Mochila del capítulo 10 (np.random.seed(123456789)); la de 10 objetos son los 10 primeros,\n')
+    f.write('// con capacidad igual al 40 % de la suma de sus pesos, como la de 50.\n')
+    f.write('export const MOCHILA_50 = ' + json.dumps({'pesos': PESOS_50, 'valores': VALORES_50, 'capacidad': CAP_50, 'optimo': OPT_MOCHILA_50}) + ';\n')
+    f.write('export const MOCHILA_10 = ' + json.dumps({'pesos': PESOS_50[:10], 'valores': VALORES_50[:10], 'capacidad': CAP_10, 'optimo': OPT_MOCHILA_10}) + ';\n')
 with open(sys.argv[2], 'w', encoding='utf-8') as f:
     json.dump({'optimo_10': mejor, 'ruta_optima_10': ruta_opt, 'pruebas': pruebas}, f)

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Búsqueda de vecindad variable: laboratorio de parámetros</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Búsqueda de vecindad variable: laboratorio de parámetros</h1>
+<p class="subtitulo">Taller de trabajos de 6 trabajos y 6 máquinas del capítulo 8, cuyo óptimo es 53. Cada configuración se corre con las semillas 1 a 10. <span class="abrir" id="abrir">(<a href="vns_laboratorio.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="busqueda">Búsqueda después de agitar</label>
+    <select id="busqueda"><option value="vnd3" selected>VND con N1, N2 y N3 (GVNS)</option><option value="vnd2">VND con N1 y N2</option><option value="ls2">búsqueda local con N2</option><option value="ls1">búsqueda local con N1 (VNS básica)</option></select></div>
+  <div class="control"><label for="kmax">k<sub>max</sub>: <span class="valor" id="kmax-valor"></span></label><input type="range" id="kmax" min="0" max="5" step="1"></div>
+  <div class="control"><label for="presupuesto">Evaluaciones: <span class="valor" id="presupuesto-valor"></span></label><input type="range" id="presupuesto" min="0" max="2" step="1"></div>
+  <div class="botones">
+    <button id="fijar" class="principal">Fijar para comparar</button>
+    <button id="limpiar">Quitar las fijadas</button>
+  </div>
+  <div class="nota" style="flex-basis:100%">N1 intercambia dos operaciones vecinas de una máquina, N2 dos operaciones cualesquiera de una máquina y N3 mueve una operación a otra posición de su máquina. La agitación en la vecindad k hace k intercambios al azar.</div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Mejor programa de la semilla mediana</h2>
+  <div id="gantt"></div>
+  <div class="nota" id="nota-gantt"></div>
+</div>
+
+<div class="fila">
+  <div class="panel">
+    <h2>Una corrida por dentro</h2>
+    <div id="g-corrida"></div>
+    <div class="nota">C<sub>max</sub> de la solución actual x de la semilla mediana. Cada escalón es una iteración de la VNS en la que el óptimo local y mejoró a x.</div>
+  </div>
+  <div class="panel">
+    <h2>Mejoras según la vecindad de agitación</h2>
+    <table class="tabla-vecindarios">
+      <thead><tr><th>k</th><th>iteraciones</th><th>mejoras de x</th><th>éxito</th></tr></thead>
+      <tbody id="tabla-k"></tbody>
+    </table>
+    <p class="nota">Suma de las 10 semillas de la configuración actual. El éxito es la proporción de iteraciones con esa k en las que el óptimo local mejoró a x.</p>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Comparación de configuraciones</h2>
+  <div id="g-mejor"></div>
+  <div class="nota" style="margin-top:6px">La configuración actual va en negro, con la franja entre la peor y la mejor semilla; las fijadas, en color. El eje horizontal es la fracción del presupuesto, para comparar configuraciones con presupuestos distintos.</div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Resultado final por semilla</h2>
+  <div id="g-final"></div>
+  <div class="nota">Cada punto es una semilla; la raya vertical, la mediana.</div>
+  <div style="overflow-x:auto">
+    <table class="tabla-config">
+      <thead><tr><th>Configuración</th><th>Búsqueda</th><th>k<sub>max</sub></th><th>Evaluaciones</th><th>Iteraciones</th><th>Óptimo</th><th>Mediana</th><th>Media</th><th>Mejor</th><th>Peor</th><th></th></tr></thead>
+      <tbody id="tabla"></tbody>
+    </table>
+  </div>
+  <p class="nota">Iteraciones de la VNS, mediana de las 10 semillas. La columna «Óptimo» cuenta las semillas que llegan a 53.</p>
+</div>
+
+<div class="panel">
+  <h2>Preguntas para explorar</h2>
+  <ol class="preguntas">
+    <li>Con 5000 evaluaciones y k<sub>max</sub> = 3, compare las cuatro búsquedas. ¿Cuántas iteraciones de la VNS hace cada una? ¿Por qué la GVNS hace tan pocas con el mismo presupuesto?</li>
+    <li>Con 2000 evaluaciones, ¿qué búsqueda da la mejor mediana? ¿Se mantiene esa diferencia con 20 000 evaluaciones? Relacione la respuesta con el costo de cada iteración.</li>
+    <li>Con k<sub>max</sub> = 8, mire la tabla de mejoras según la vecindad de agitación. ¿Las agitaciones grandes tienen menos éxito que las pequeñas en este problema? ¿Qué esperaba a partir del capítulo 6?</li>
+    <li>Con la búsqueda local en N1 y 20 000 evaluaciones, compare k<sub>max</sub> = 1 y k<sub>max</sub> = 8. ¿Cuántas semillas llegan al óptimo en cada caso? ¿Qué aporta agitar más lejos cuando la búsqueda local es pequeña?</li>
+    <li>Mire cuánto cambia el resultado de una semilla a otra en una misma configuración. ¿Bastaría una corrida de cada configuración para decidir cuál es mejor? El capítulo 16 trata esta pregunta.</li>
+  </ol>
+</div>
+
+<script type="module" src="vns_laboratorio.js"></script>
+</body>
+</html>

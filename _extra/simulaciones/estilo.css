@@ -36,6 +36,7 @@ h1 { font-size: 1.15rem; margin: 0 0 4px; font-weight: 650; }
 .control label { font-size: 0.8rem; color: var(--tinta-2); }
 .control .valor { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--tinta); }
 .control input[type=range] { width: 150px; accent-color: var(--azul-libro); }
+.control select { padding: 3px 6px; border: 1px solid var(--borde); border-radius: 4px; font: inherit; background: var(--superficie); }
 .control input[type=number] { width: 90px; padding: 3px 6px; border: 1px solid var(--borde); border-radius: 4px; font: inherit; }
 .botones { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 button { font: inherit; font-size: 0.88rem; padding: 5px 11px; border: 1px solid var(--azul-libro); background: var(--superficie); color: var(--azul-libro); border-radius: 4px; cursor: pointer; }
@@ -132,3 +133,46 @@ button:disabled { opacity: 0.4; cursor: default; }
 
 .preguntas { margin: 6px 0 0; padding-left: 1.3em; }
 .preguntas li { margin-bottom: 4px; }
+
+/* Diagramas de Gantt */
+.grafico .texto-barra { font-size: 10.5px; font-weight: 600; fill: #1a1a2e; pointer-events: none; }
+.grafico .referencia-cmax { stroke: #1a1a2e; stroke-width: 1.5; }
+.leyenda-trabajos { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 0.78rem; color: var(--tinta-2); margin-top: 2px; }
+.leyenda-trabajos .muestra { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.tabla-vecindarios { width: 100%; border-collapse: collapse; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+.tabla-vecindarios th { text-align: right; font-weight: 600; color: var(--tinta-2); border-bottom: 1px solid var(--tinta-2); padding: 3px 6px; }
+.tabla-vecindarios td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--rejilla); }
+.tabla-vecindarios th:first-child, .tabla-vecindarios td:first-child { text-align: left; }
+.tabla-vecindarios tr.activo td { background: var(--resaltado); font-weight: 600; }
+
+/* Poblaciones y cromosomas */
+.tabla-poblacion { width: 100%; border-collapse: collapse; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+.tabla-poblacion th { text-align: left; font-weight: 600; color: var(--tinta-2); border-bottom: 1px solid var(--tinta-2); padding: 3px 6px; }
+.tabla-poblacion td { padding: 3px 6px; border-bottom: 1px solid var(--rejilla); vertical-align: middle; }
+.tabla-poblacion td.cifra-celda { text-align: right; }
+.tabla-poblacion tr.competidor td { background: #f1f4fa; }
+.tabla-poblacion tr.ganador td { background: var(--resaltado); font-weight: 600; }
+.tabla-poblacion .marca-texto { font-size: 0.75rem; color: var(--tinta-2); }
+.cromosoma { display: inline-flex; gap: 2px; vertical-align: middle; }
+.gen { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 3px; font-size: 11px; font-weight: 650; color: #1a1a2e; position: relative; }
+.gen.tramo { box-shadow: 0 0 0 2px #1a1a2e; }
+.gen.mutado { outline: 2px dashed #1a1a2e; outline-offset: 1px; }
+.gen.atenuado { opacity: 0.35; }
+.fila-cromosoma { display: grid; grid-template-columns: 7.5em auto 1fr; align-items: center; gap: 8px; margin: 4px 0; font-size: 0.82rem; }
+.fila-cromosoma .rotulo { color: var(--tinta-2); }
+.posiciones { display: inline-flex; gap: 2px; }
+.posiciones span { width: 22px; text-align: center; font-size: 10px; color: var(--tinta-3); }
+
+/* Colonia de hormigas */
+.tabla-objetos { width: 100%; border-collapse: collapse; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.tabla-objetos th { text-align: right; font-weight: 600; color: var(--tinta-2); border-bottom: 1px solid var(--tinta-2); padding: 3px 5px; }
+.tabla-objetos td { text-align: right; padding: 2px 5px; border-bottom: 1px solid var(--rejilla); white-space: nowrap; }
+.tabla-objetos th:last-child, .tabla-objetos td:last-child { text-align: left; }
+.tabla-objetos tr.dentro td { color: var(--tinta-3); }
+.tabla-objetos tr.no-cabe td { color: var(--tinta-3); text-decoration: line-through; text-decoration-color: #c9c9c4; }
+.tabla-objetos tr.elegido td { background: var(--resaltado); font-weight: 600; color: var(--tinta); text-decoration: none; }
+.barra-celda { display: inline-block; height: 9px; background: #2a78d6; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+.barra-celda.prob { background: #eb6834; }
+.capacidad { position: relative; height: 26px; border: 1px solid var(--borde); border-radius: 4px; display: flex; overflow: hidden; background: var(--fondo-suave); }
+.capacidad span { display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; background: #8fb6ea; border-right: 2px solid var(--superficie); color: var(--tinta); }
+.capacidad span.nuevo { background: #eda100; }

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algoritmo genético: laboratorio de parámetros</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Algoritmo genético: laboratorio de parámetros</h1>
+<p class="subtitulo">Taller de flujo de permutación de 20 trabajos y 5 máquinas del capítulo 8. Cada configuración se corre con las semillas 1 a 10. Como referencias, el LNS del capítulo 8 llegó a 1308, la heurística NEH da 1318 y ningún programa puede bajar de 1199. <span class="abrir" id="abrir">(<a href="geneticos_laboratorio.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="tam">Población: <span class="valor" id="tam-valor"></span></label><input type="range" id="tam" min="0" max="4" step="1"></div>
+  <div class="control"><label for="pc">p<sub>c</sub>: <span class="valor" id="pc-valor"></span></label><input type="range" id="pc" min="0" max="3" step="1"></div>
+  <div class="control"><label for="pm">p<sub>m</sub>: <span class="valor" id="pm-valor"></span></label><input type="range" id="pm" min="0" max="4" step="1"></div>
+  <div class="control"><label for="presupuesto">Evaluaciones: <span class="valor" id="presupuesto-valor"></span></label><input type="range" id="presupuesto" min="0" max="2" step="1"></div>
+  <div class="control"><label for="cruce">Cruce</label><select id="cruce"><option value="ox" selected>OX</option><option value="pmx">PMX</option></select></div>
+  <div class="control"><label for="mutacion">Mutación</label><select id="mutacion"><option value="insercion" selected>inserción</option><option value="intercambio">intercambio</option><option value="inversion">inversión</option></select></div>
+  <div class="control" style="min-width:90px"><label for="elitismo">Elitismo</label><input type="checkbox" id="elitismo" checked style="margin-top:6px"></div>
+  <div class="botones">
+    <button id="fijar" class="principal">Fijar para comparar</button>
+    <button id="limpiar">Quitar las fijadas</button>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Mejor programa de la semilla mediana</h2>
+  <div id="gantt"></div>
+  <div class="nota" id="nota-gantt"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Una corrida por dentro</h2>
+  <div id="g-corrida"></div>
+  <div class="nota">Semilla mediana de la configuración actual. La distancia entre la media de la población y su mejor individuo indica cuánta variedad queda en la población.</div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Comparación de configuraciones</h2>
+  <div id="g-mejor"></div>
+  <div class="nota" style="margin-top:6px">La configuración actual va en negro, con la franja entre la peor y la mejor semilla; las fijadas, en color. El eje horizontal es la fracción del presupuesto.</div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Resultado final por semilla</h2>
+  <div id="g-final"></div>
+  <div class="nota">Cada punto es una semilla; la raya vertical, la mediana.</div>
+  <div style="overflow-x:auto">
+    <table class="tabla-config">
+      <thead><tr><th>Configuración</th><th>N</th><th>p<sub>c</sub></th><th>p<sub>m</sub></th><th>Operadores</th><th>Élite</th><th>Eval.</th><th>Generaciones</th><th>Mediana</th><th>Mejor</th><th>Peor</th><th></th></tr></thead>
+      <tbody id="tabla"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Preguntas para explorar</h2>
+  <ol class="preguntas">
+    <li>Con los valores por omisión, cambie el cruce de OX a PMX. ¿Qué pasa con la mediana y con la dispersión entre semillas? Mire en la pasada qué conserva cada cruce del orden de los padres.</li>
+    <li>Ponga p<sub>c</sub> = 0, de modo que los hijos solo cambian por mutación. ¿Empeora el resultado? ¿Qué dice esto del aporte de OX en este problema?</li>
+    <li>Con 5000 evaluaciones, compare poblaciones de 10, 50 y 200 individuos. ¿Cuántas generaciones hace cada una? ¿Por qué una población grande puede ser peor con un presupuesto fijo?</li>
+    <li>Quite el elitismo. Mire la corrida por dentro: ¿qué le pasa al mejor individuo de la población de una generación a la siguiente?</li>
+    <li>Mire cuánto cambia el resultado de una semilla a otra en una misma configuración. ¿Bastaría una corrida de cada configuración para decidir cuál es mejor? El capítulo 16 trata esta pregunta.</li>
+  </ol>
+</div>
+
+<script type="module" src="geneticos_laboratorio.js"></script>
+</body>
+</html>

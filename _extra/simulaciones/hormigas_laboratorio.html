@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colonia de hormigas: laboratorio de parámetros</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Colonia de hormigas: laboratorio de parámetros</h1>
+<p class="subtitulo">Mochila de 50 objetos y capacidad 437 del capítulo 10. Cada configuración se corre con las semillas 1 a 10 y 100 iteraciones. El óptimo, calculado por programación dinámica, vale 1456, y la heurística voraz, que mete los objetos en orden de valor por peso mientras quepan, llega a 1449. <span class="abrir" id="abrir">(<a href="hormigas_laboratorio.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="m">Hormigas m: <span class="valor" id="m-valor"></span></label><input type="range" id="m" min="0" max="5" step="1"></div>
+  <div class="control"><label for="alfa">α: <span class="valor" id="alfa-valor"></span></label><input type="range" id="alfa" min="0" max="4" step="1"></div>
+  <div class="control"><label for="beta">β: <span class="valor" id="beta-valor"></span></label><input type="range" id="beta" min="0" max="5" step="1"></div>
+  <div class="control"><label for="rho">ρ: <span class="valor" id="rho-valor"></span></label><input type="range" id="rho" min="0" max="5" step="1"></div>
+  <div class="control"><label for="q0">q<sub>0</sub>: <span class="valor" id="q0-valor"></span></label><input type="range" id="q0" min="0" max="5" step="1"></div>
+  <div class="botones">
+    <button id="fijar" class="principal">Fijar para comparar</button>
+    <button id="limpiar">Quitar las fijadas</button>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Feromona de la semilla mediana</h2>
+  <div id="calor"></div>
+  <div class="nota" id="nota-calor"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Comparación de configuraciones</h2>
+  <div id="g-mejor"></div>
+  <div id="g-distintas" style="margin-top:14px"></div>
+  <div class="nota" style="margin-top:6px">La configuración actual va en negro, con la franja entre la peor y la mejor semilla; las fijadas, en color. Las mochilas distintas cuentan cuántas de las m hormigas de una iteración construyeron mochilas diferentes; si es 1, todas construyeron la misma.</div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Resultado final por semilla</h2>
+  <div id="g-final"></div>
+  <div class="nota">Cada punto es una semilla; la raya vertical, la mediana.</div>
+  <div style="overflow-x:auto">
+    <table class="tabla-config">
+      <thead><tr><th>Configuración</th><th>m</th><th>α</th><th>β</th><th>ρ</th><th>q<sub>0</sub></th><th>Óptimo</th><th>Mediana</th><th>Mejor</th><th>Peor</th><th></th></tr></thead>
+      <tbody id="tabla"></tbody>
+    </table>
+  </div>
+  <p class="nota">La columna «Óptimo» cuenta las semillas que llegan a 1456.</p>
+</div>
+
+<div class="panel">
+  <h2>Preguntas para explorar</h2>
+  <ol class="preguntas">
+    <li>Con los demás valores por omisión, compare q<sub>0</sub> = 0,9, 0,5 y 0. ¿Cuántas semillas llegan al óptimo en cada caso? Mire también cuántas mochilas distintas construyen las hormigas al final.</li>
+    <li>Ponga β = 0, de modo que las hormigas solo siguen la feromona. ¿Qué pasa con el resultado? ¿Qué papel cumple la razón entre valor y peso en este problema?</li>
+    <li>Con α = 3, mire el mapa de calor y las mochilas distintas por iteración. ¿Qué le pasa a la colonia después de las primeras iteraciones?</li>
+    <li>¿Qué configuraciones no superan a la heurística voraz, que llega a 1449? ¿Qué tienen en común?</li>
+    <li>El capítulo 10 ajusta estos mismos parámetros con Optuna. El estudio encontró 13 hormigas, α ≈ 1, β ≈ 2,7, ρ ≈ 0,22 y q<sub>0</sub> ≈ 0,64. Pruebe la configuración más parecida que ofrecen los controles (15 hormigas, α = 1, β = 3, ρ = 0,2 y q<sub>0</sub> = 0,6) y compárela con la configuración por omisión. ¿Qué dicen 10 semillas que no podía decir la corrida única del capítulo?</li>
+  </ol>
+</div>
+
+<script type="module" src="hormigas_laboratorio.js"></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colonia de hormigas, hormiga por hormiga</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Colonia de hormigas, hormiga por hormiga</h1>
+<p class="subtitulo">Mochila con los 10 primeros objetos de la instancia del capítulo 10 y capacidad 98, el 40 % de la suma de sus pesos. La mejor mochila posible vale 285, calculado por programación dinámica. <span class="abrir" id="abrir">(<a href="hormigas_pasada.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="m">Hormigas m</label><input type="number" id="m" value="4" min="1" max="10" step="1"></div>
+  <div class="control"><label for="alfa">α</label><input type="number" id="alfa" value="1" min="0" max="5" step="0.5"></div>
+  <div class="control"><label for="beta">β</label><input type="number" id="beta" value="2" min="0" max="5" step="0.5"></div>
+  <div class="control"><label for="rho">ρ</label><input type="number" id="rho" value="0.1" min="0.01" max="1" step="0.05"></div>
+  <div class="control"><label for="q0">q<sub>0</sub></label><input type="number" id="q0" value="0.5" min="0" max="1" step="0.1"></div>
+  <div class="control"><label for="T">Iteraciones</label><input type="number" id="T" value="8" min="1" max="40" step="1"></div>
+  <div class="control"><label for="semilla">Semilla</label><input type="number" id="semilla" value="1" min="1" step="1"></div>
+</div>
+
+<div class="controles" style="align-items:center">
+  <div class="botones">
+    <button id="reiniciar">Reiniciar</button>
+    <button id="atras">Atrás</button>
+    <button id="adelante" class="principal">Adelante</button>
+    <button id="reproducir">Reproducir</button>
+  </div>
+  <div class="segmentado" role="group" aria-label="Tamaño del paso">
+    <button id="por-paso" aria-pressed="true">Por elección</button>
+    <button id="por-hormiga" aria-pressed="false">Por hormiga</button>
+    <button id="por-iteracion" aria-pressed="false">Por iteración</button>
+  </div>
+  <div class="control" style="min-width:150px"><label for="velocidad">Velocidad: <span class="valor" id="velocidad-valor"></span></label><input type="range" id="velocidad" min="0" max="5" step="1" value="2"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Objetos</h2>
+  <div style="overflow-x:auto">
+    <table class="tabla-objetos">
+      <thead><tr><th>j</th><th>w<sub>j</sub></th><th>v<sub>j</sub></th><th>η<sub>j</sub></th><th style="text-align:left">τ<sub>j</sub></th><th>τ<sup>α</sup>η<sup>β</sup></th><th style="text-align:left">p<sub>j</sub></th><th>estado</th></tr></thead>
+      <tbody id="objetos"></tbody>
+    </table>
+  </div>
+  <p class="nota" id="nota-objetos"></p>
+  <h2 style="margin-top:10px" id="titulo-mochila">Mochila</h2>
+  <div class="capacidad" id="capacidad"></div>
+  <p class="nota" id="nota-capacidad"></p>
+</div>
+
+<div class="fila" style="grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr)">
+  <div class="panel">
+    <h2>Algoritmo</h2>
+    <div class="indicadores">
+      <div class="indicador"><div class="nombre">Iteración · hormiga</div><div class="cifra" id="i-it"></div><div class="detalle" id="i-paso"></div></div>
+      <div class="indicador"><div class="nombre">Mejor mochila</div><div class="cifra" id="i-mejor"></div></div>
+    </div>
+    <ol class="seudocodigo" id="seudocodigo">
+      <li>τ_j ← 0,5; η_j ← v_j / w_j</li>
+      <li>para t = 1, …, T:</li>
+      <li>  para cada hormiga k = 1, …, m:</li>
+      <li>    mientras quepa algún objeto:</li>
+      <li>      si u &lt; q0: j ← argmax τ^α η^β</li>
+      <li>      si no: ruleta con p_j ∝ τ^α η^β</li>
+      <li>      meter j en la mochila</li>
+      <li>  τ_j ← (1−ρ) τ_j + ρ · depósito_j</li>
+      <li>  τ_j ← max(τ_j; 0,1)</li>
+      <li>devolver la mejor mochila</li>
+    </ol>
+    <div class="narracion" id="narracion"></div>
+    <h2 style="margin-top:12px">Mochilas de esta iteración</h2>
+    <table class="tabla-poblacion"><tbody id="hormigas"></tbody></table>
+  </div>
+  <div class="panel">
+    <h2>Feromona de cada objeto por iteración</h2>
+    <div id="calor"></div>
+    <p class="nota">Más oscuro, más feromona, en una escala de 0 a 1. El recuadro marca la iteración en curso.</p>
+    <h2 style="margin-top:12px">Mejor mochila encontrada</h2>
+    <div id="g-mejor"></div>
+  </div>
+</div>
+
+<script type="module" src="hormigas_pasada.js"></script>
+</body>
+</html>

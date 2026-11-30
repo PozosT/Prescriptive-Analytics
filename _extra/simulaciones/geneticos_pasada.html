@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algoritmo genético, generación por generación</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Algoritmo genético, generación por generación</h1>
+<p class="subtitulo">Taller de flujo de permutación con los 6 primeros trabajos de la instancia de 20 trabajos y 5 máquinas del capítulo 8. Un individuo es el orden en que los trabajos pasan por todas las máquinas, y su costo es el tiempo total de terminación, C<sub>max</sub>. El óptimo, calculado por enumeración de las 720 secuencias, es 588. <span class="abrir" id="abrir">(<a href="geneticos_pasada.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="tam">Población</label><input type="number" id="tam" value="6" min="4" max="12" step="2"></div>
+  <div class="control"><label for="pc">Prob. de cruce p<sub>c</sub></label><input type="number" id="pc" value="0.9" min="0" max="1" step="0.1"></div>
+  <div class="control"><label for="pm">Prob. de mutación p<sub>m</sub></label><input type="number" id="pm" value="0.3" min="0" max="1" step="0.1"></div>
+  <div class="control"><label for="cruce">Cruce</label><select id="cruce"><option value="ox" selected>OX</option><option value="pmx">PMX</option></select></div>
+  <div class="control"><label for="mutacion">Mutación</label><select id="mutacion"><option value="insercion" selected>inserción</option><option value="intercambio">intercambio</option><option value="inversion">inversión</option></select></div>
+  <div class="control"><label for="G">Generaciones</label><input type="number" id="G" value="10" min="2" max="40" step="1"></div>
+  <div class="control"><label for="semilla">Semilla</label><input type="number" id="semilla" value="1" min="1" step="1"></div>
+  <div class="control" style="min-width:90px"><label for="elitismo">Elitismo</label><input type="checkbox" id="elitismo" checked style="margin-top:6px"></div>
+</div>
+
+<div class="controles" style="align-items:center">
+  <div class="botones">
+    <button id="reiniciar">Reiniciar</button>
+    <button id="atras">Atrás</button>
+    <button id="adelante" class="principal">Adelante</button>
+    <button id="reproducir">Reproducir</button>
+  </div>
+  <div class="segmentado" role="group" aria-label="Tamaño del paso">
+    <button id="por-paso" aria-pressed="true">Por paso</button>
+    <button id="por-generacion" aria-pressed="false">Por generación</button>
+  </div>
+  <div class="control" style="min-width:150px"><label for="velocidad">Velocidad: <span class="valor" id="velocidad-valor"></span></label><input type="range" id="velocidad" min="0" max="5" step="1" value="1"></div>
+  <span class="nota">También funcionan las flechas ← → y la barra espaciadora.</span>
+</div>
+
+<div class="fila">
+  <div class="panel">
+    <h2 id="titulo-poblacion">Población</h2>
+    <table class="tabla-poblacion"><thead><tr><th>#</th><th>secuencia</th><th>C<sub>max</sub></th><th></th></tr></thead><tbody id="poblacion"></tbody></table>
+    <h2 style="margin-top:12px">Hijos de esta generación</h2>
+    <table class="tabla-poblacion"><tbody id="hijos"></tbody></table>
+  </div>
+  <div class="panel">
+    <h2>Algoritmo</h2>
+    <div class="indicadores">
+      <div class="indicador"><div class="nombre">Generación</div><div class="cifra" id="i-gen"></div><div class="detalle" id="i-paso"></div></div>
+      <div class="indicador"><div class="nombre">Mejor C<sub>max</sub> encontrado</div><div class="cifra" id="i-mejor"></div></div>
+    </div>
+    <ol class="seudocodigo" id="seudocodigo">
+      <li>P ← N secuencias al azar; evaluarlas</li>
+      <li>para g = 1, …, G:</li>
+      <li>  H ← ∅</li>
+      <li>  mientras H tenga menos de N:</li>
+      <li>    p1, p2 ← dos torneos de 2</li>
+      <li>    con prob. pc: h1, h2 ← cruce(p1, p2)</li>
+      <li>    si no: h1, h2 ← copias de p1, p2</li>
+      <li>    mutar con prob. pm; evaluar; H ← H+h</li>
+      <li>  P ← H, con elitismo</li>
+      <li>devolver la mejor secuencia</li>
+    </ol>
+    <div class="narracion" id="narracion"></div>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Cruce y mutación</h2>
+  <div id="cruce-vista"></div>
+</div>
+
+<div class="fila">
+  <div class="panel">
+    <h2 id="titulo-gantt">Programa</h2>
+    <div id="gantt"></div>
+    <div class="leyenda-trabajos" id="leyenda-trabajos"></div>
+  </div>
+  <div class="panel">
+    <h2>Evolución</h2>
+    <div id="g-evolucion"></div>
+  </div>
+</div>
+
+<script type="module" src="geneticos_pasada.js"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Búsqueda de vecindad variable, paso a paso</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Búsqueda de vecindad variable, paso a paso</h1>
+<p class="subtitulo">Taller de trabajos del capítulo 8. Una solución es el orden de las operaciones en cada máquina, y el objetivo es el tiempo total de terminación, C<sub>max</sub>. <span class="abrir" id="abrir">(<a href="vns_pasada.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="instancia">Instancia</label>
+    <select id="instancia"><option value="6x6" selected>6 trabajos y 6 máquinas</option><option value="3x3">3 trabajos y 3 máquinas</option></select></div>
+  <div class="control"><label for="busqueda">Búsqueda después de agitar</label>
+    <select id="busqueda"><option value="vnd3" selected>VND con N1, N2 y N3 (GVNS)</option><option value="vnd2">VND con N1 y N2</option><option value="ls1">búsqueda local con N1 (VNS básica)</option></select></div>
+  <div class="control"><label for="kmax">k<sub>max</sub></label><input type="number" id="kmax" value="3" min="1" max="8" step="1"></div>
+  <div class="control"><label for="N">Iteraciones de la VNS</label><input type="number" id="N" value="15" min="3" max="60" step="1"></div>
+  <div class="control"><label for="semilla">Semilla</label><input type="number" id="semilla" value="1" min="1" step="1"></div>
+  <div class="nota" id="nota-instancia" style="flex-basis:100%"></div>
+</div>
+
+<div class="controles" style="align-items:center">
+  <div class="botones">
+    <button id="reiniciar">Reiniciar</button>
+    <button id="atras">Atrás</button>
+    <button id="adelante" class="principal">Adelante</button>
+    <button id="reproducir">Reproducir</button>
+  </div>
+  <div class="segmentado" role="group" aria-label="Tamaño del paso">
+    <button id="por-paso" aria-pressed="true">Por paso</button>
+    <button id="por-iteracion" aria-pressed="false">Por iteración</button>
+  </div>
+  <div class="control" style="min-width:150px"><label for="velocidad">Velocidad: <span class="valor" id="velocidad-valor"></span></label><input type="range" id="velocidad" min="0" max="5" step="1" value="2"></div>
+  <span class="nota">También funcionan las flechas ← → y la barra espaciadora.</span>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Solución actual x <span id="t-x" style="text-transform:none;letter-spacing:0;font-weight:500"></span></h2>
+  <div id="gantt-x"></div>
+  <h2 style="margin-top:12px">Solución en exploración y <span id="t-y" style="text-transform:none;letter-spacing:0;font-weight:500"></span></h2>
+  <div id="gantt-y"></div>
+  <div class="leyenda-trabajos" id="leyenda-trabajos"></div>
+  <p class="nota">Cada barra es una operación, con el número de su trabajo. Las operaciones con borde negro son las que acaba de mover la agitación o el movimiento de mejora. La línea continua marca C<sub>max</sub>; la punteada, el óptimo.</p>
+</div>
+
+<div class="fila">
+  <div class="panel">
+    <h2>Algoritmo</h2>
+    <div class="indicadores">
+      <div class="indicador"><div class="nombre">Iteración de la VNS</div><div class="cifra" id="i-iter"></div><div class="detalle" id="i-paso"></div></div>
+      <div class="indicador"><div class="nombre">Vecindad de agitación k</div><div class="cifra" id="i-k"></div></div>
+      <div class="indicador"><div class="nombre">C<sub>max</sub>(x)</div><div class="cifra" id="i-cx"></div></div>
+      <div class="indicador"><div class="nombre">Evaluaciones</div><div class="cifra" id="i-ev"></div></div>
+    </div>
+    <ol class="seudocodigo" id="seudocodigo">
+      <li>x ← VND(solución inicial); k ← 1</li>
+      <li>mientras haya presupuesto:</li>
+      <li>  y ← agitar(x, k)</li>
+      <li>  y ← VND(y):</li>
+      <li>    busca en N_l un vecino mejor</li>
+      <li>    si lo hay, y ← él y l ← 1; si no, l+1</li>
+      <li>  si Cmax(y) &lt; Cmax(x): x ← y; k ← 1</li>
+      <li>  si no: k ← k+1 (1 tras kmax)</li>
+      <li>devolver x</li>
+    </ol>
+    <div class="narracion" id="narracion"></div>
+  </div>
+  <div class="panel">
+    <h2>Vecindarios del VND</h2>
+    <table class="tabla-vecindarios">
+      <thead><tr><th>vecindario</th><th>tamaño</th><th>evaluados</th><th>sin programa</th></tr></thead>
+      <tbody id="vecindarios"></tbody>
+    </table>
+    <p class="nota" id="nota-vecindarios"></p>
+    <h2 style="margin-top:14px">Trayectoria</h2>
+    <div id="g-trayectoria"></div>
+  </div>
+</div>
+
+<script type="module" src="vns_pasada.js"></script>
+</body>
+</html>
