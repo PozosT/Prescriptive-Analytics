@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Búsqueda en vecindarios grandes: laboratorio de parámetros</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Búsqueda en vecindarios grandes: laboratorio de parámetros</h1>
+<p class="subtitulo">Taller de flujo de permutación de 20 trabajos y 5 máquinas de este capítulo. Cada configuración se corre con las semillas 1 a 10. El mejor valor que encontró el libro en esta instancia es 1308, y ningún programa puede bajar de 1199. <span class="abrir" id="abrir">(<a href="lns_laboratorio.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="delta">δ: <span class="valor" id="delta-valor"></span></label><input type="range" id="delta" min="0" max="5" step="1"></div>
+  <div class="control"><label for="iteraciones">Iteraciones: <span class="valor" id="iteraciones-valor"></span></label><input type="range" id="iteraciones" min="0" max="3" step="1"></div>
+  <div class="control"><label for="iniciales">Soluciones iniciales: <span class="valor" id="iniciales-valor"></span></label><input type="range" id="iniciales" min="0" max="2" step="1"></div>
+  <div class="control"><label for="aceptacion">Aceptación</label><select id="aceptacion"><option value="estricta" selected>solo si mejora (capítulo)</option><option value="empates">también si empata (variante)</option></select></div>
+  <div class="botones">
+    <button id="fijar" class="principal">Fijar para comparar</button>
+    <button id="limpiar">Quitar las fijadas</button>
+  </div>
+  <div class="nota" id="nota-parametros" style="flex-basis:100%"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Mejor programa de la semilla mediana</h2>
+  <div id="gantt"></div>
+  <div class="nota" id="nota-gantt"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Comparación de configuraciones</h2>
+  <div id="g-mejor"></div>
+  <div class="nota" style="margin-top:6px">La configuración actual va en negro, con la franja entre la peor y la mejor semilla; las fijadas, en color. El eje horizontal cuenta las evaluaciones del tiempo total de terminación, porque una iteración con un δ grande prueba muchas más inserciones que una con un δ pequeño.</div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Resultado final por semilla</h2>
+  <div id="g-final"></div>
+  <div class="nota">Cada punto es una semilla; la raya vertical, la mediana.</div>
+  <div style="overflow-x:auto">
+    <table class="tabla-config">
+      <thead><tr><th>Configuración</th><th>δ</th><th>d</th><th>Iter.</th><th>Iniciales</th><th>Aceptación</th><th>Evaluaciones</th><th>En 1308</th><th>Mediana</th><th>Mejor</th><th>Peor</th><th></th></tr></thead>
+      <tbody id="tabla"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Preguntas para explorar</h2>
+  <ol class="preguntas">
+    <li>Con 100 iteraciones, compare δ = 0,05 y δ = 0,5. ¿Cuántas semillas llegan a 1308 en cada caso? ¿Cuántas evaluaciones gasta cada una?</li>
+    <li>Busque una configuración con δ pequeño y más iteraciones que gaste más o menos las mismas evaluaciones que δ = 0,5 con 100 iteraciones. ¿Cuál rinde más con el mismo esfuerzo?</li>
+    <li>El capítulo observa que la búsqueda deja de mejorar después de las primeras iteraciones. En el gráfico de comparación, ¿en qué momento deja de bajar la mediana de cada configuración? ¿Qué pasa con las evaluaciones que se gastan después?</li>
+    <li>Cambie la aceptación a «también si empata», una variante que no está en el capítulo. ¿Ayuda a salir del estancamiento? ¿Por qué aceptar una secuencia con el mismo C<sub>max</sub> puede servir?</li>
+    <li>Compare 1, 10 y 100 soluciones iniciales. ¿Importa mucho el punto de partida cuando la destrucción y la reparación son tan fuertes?</li>
+  </ol>
+</div>
+
+<script type="module" src="lns_laboratorio.js"></script>
+</body>
+</html>

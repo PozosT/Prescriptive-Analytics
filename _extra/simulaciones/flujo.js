@@ -186,3 +186,64 @@ export function neh(prob) {
   }
   return {sec, c: prob.costo(sec)};
 }
+
+// ----------------------------------------------------------------------
+// LNS del capítulo 8 para el taller de flujo
+// ----------------------------------------------------------------------
+
+/** Destrucción: retira los trabajos de las posiciones dadas y los devuelve en el orden en que estaban. */
+export function destruir(sec, posiciones) {
+  const quitar = new Set(posiciones);
+  return {parcial: sec.filter((_, k) => !quitar.has(k)), retirados: [...posiciones].sort((a, b) => a - b).map((k) => sec[k])};
+}
+
+/**
+ * Reparación voraz del capítulo: inserta cada trabajo retirado, en orden, en la posición de menor
+ * C_max (la primera, si hay empate). Devuelve también el C_max de cada posición probada.
+ */
+export function reparar(prob, parcial, retirados) {
+  let sec = parcial.slice();
+  const pruebas = [];
+  for (const j of retirados) {
+    const costos = [];
+    let mejor = 0, cMejor = Infinity;
+    for (let pos = 0; pos <= sec.length; pos++) {
+      const c = prob.costo([...sec.slice(0, pos), j, ...sec.slice(pos)]);
+      costos.push(c);
+      if (c < cMejor) { cMejor = c; mejor = pos; }
+    }
+    pruebas.push({trabajo: j, antes: sec, costos, posicion: mejor, cmax: cMejor});
+    sec = [...sec.slice(0, mejor), j, ...sec.slice(mejor)];
+  }
+  return {sec, pruebas};
+}
+
+/**
+ * LNS_Flowshop del capítulo 8: la mejor de `iniciales` permutaciones al azar y, en cada iteración,
+ * destruir d = max(1, ⌊n δ⌋) trabajos de la mejor solución, reparar y aceptar si mejora
+ * estrictamente. `aceptarIguales` es una variante que no está en el capítulo y acepta también empates.
+ */
+export function lnsFlujo(prob, {delta = 0.3, iteraciones = 100, iniciales = 10, aceptarIguales = false}, azar, {traza = null} = {}) {
+  const n = prob.n, d = Math.max(1, Math.floor(n * delta));
+  let mejor = null, cMejor = Infinity, evaluaciones = 0;
+  for (let k = 0; k < iniciales; k++) {
+    const s = azar.permutacion(n), c = prob.costo(s);
+    evaluaciones++;
+    if (c < cMejor) { mejor = s; cMejor = c; }
+  }
+  const historia = [[0, cMejor, evaluaciones]];
+  if (traza) traza.push({tipo: "inicio", it: 0, sec: mejor, cmax: cMejor, d});
+  for (let it = 1; it <= iteraciones; it++) {
+    const pos = Array.from({length: n}, (_, k) => k);
+    for (let k = 0; k < d; k++) { const m = k + azar.entero(n - k); [pos[k], pos[m]] = [pos[m], pos[k]]; }
+    const {parcial, retirados} = destruir(mejor, pos.slice(0, d));
+    const {sec, pruebas} = reparar(prob, parcial, retirados);
+    evaluaciones += pruebas.reduce((a, p) => a + p.costos.length, 0) + 1;
+    const c = prob.costo(sec);
+    const acepta = aceptarIguales ? c <= cMejor : c < cMejor;
+    if (traza) traza.push({tipo: "iteracion", it, antes: mejor, cAntes: cMejor, posiciones: pos.slice(0, d).sort((a, b) => a - b), parcial, retirados, pruebas, sec, cmax: c, acepta});
+    if (acepta) { mejor = sec; cMejor = c; }
+    historia.push([it, cMejor, evaluaciones]);
+  }
+  return {sec: mejor, cmax: cMejor, historia, evaluaciones, d};
+}

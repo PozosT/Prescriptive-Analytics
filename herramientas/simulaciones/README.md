@@ -8,6 +8,7 @@ Las páginas están en `_extra/simulaciones/`, que el libro publica en `simulaci
 - `generar_instancias.py` también escribe los talleres del capítulo 8 (con sus óptimos, por ramificación y acotamiento) y las mochilas del capítulo 10 (con sus óptimos, por programación dinámica).
 - `referencias_nsga2.py` toma el código de NSGA-II del capítulo 14 (objetivos, frentes, apiñamiento, torneo, cruce y mutación, con los sorteos fijados); `prueba_nsga2.mjs` lo compara con `nsga2.js` y revisa el frente exacto del portafolio, que `generar_instancias.py` calcula resolviendo, para cada rendimiento, el problema de mínima varianza en cada soporte posible.
 - `referencias_pso.py` toma `Particula_VRP` del capítulo 11 (decodificación, costo, velocidad con los números aleatorios fijados y posición); `prueba_pso.mjs` lo compara con `pso.js`. `generar_instancias.py` calcula el óptimo del ruteo de 8 clientes con Held-Karp por subconjunto y programación dinámica sobre las particiones.
+- `referencias_lns.py` toma `LNS_Flowshop` del capítulo 8 (destrucción con las posiciones fijadas y reparación voraz); `prueba_lns.mjs` lo compara con el LNS de `flujo.js`.
 - `referencias_tabu.py` ejecuta la función `busqueda_tabu` del cuaderno del capítulo 5, con el orden de los vecinos fijo, y guarda sus trayectorias en `referencias_tabu.json`; `prueba_tabu.mjs` comprueba que `tabu.js` las reproduce iteración por iteración y revisa las invariantes de las simulaciones de la búsqueda tabú.
 
 ```bash
@@ -25,6 +26,8 @@ python referencias_nsga2.py ../../14_Multiobjetivo/optimizacion_multiobjetivo.ip
 node prueba_nsga2.mjs ../../_extra/simulaciones referencias_nsga2.json
 python referencias_pso.py ../../11_PSO/enjambre_particulas.ipynb referencias_pso.json
 node prueba_pso.mjs ../../_extra/simulaciones referencias_pso.json
+python referencias_lns.py ../../08_LNS/busqueda_vecindarios_grandes.ipynb referencias_lns.json
+node prueba_lns.mjs ../../_extra/simulaciones referencias_lns.json
 ```
 
 Las simulaciones evitan funciones como `Math.log` o `Math.cos` en los cálculos que se repiten, porque pueden diferir en el último decimal entre motores de JavaScript y, con la misma semilla, dar corridas distintas en navegadores distintos. Por eso la mutación gaussiana de NSGA-II usa la suma de 12 uniformes menos 6, una aproximación de la normal estándar.
